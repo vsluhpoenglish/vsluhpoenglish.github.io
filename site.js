@@ -26,6 +26,7 @@ if($('#filt')){const f=()=>{const l=$('#f-lv').value,g=$('#f-g').value;let n=0;$
 /* формы: пока нет сервера, данные никуда не уходят и не сохраняются */
 $$('form[data-next]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const bad=[...f.elements].filter(x=>x.willValidate&&(!x.checkValidity()||(x.type!='checkbox'&&x.required&&!x.value.trim())));[...f.elements].forEach(x=>x.removeAttribute('aria-invalid'));bad.forEach(x=>x.setAttribute('aria-invalid','true'));
  const er=f.querySelector('.err');if(bad.length){er.textContent=bad[0].type=='checkbox'?'Отметьте согласие, без него мы не сможем принять заявку.':'Заполните поле «'+f.querySelector(`label[for="${bad[0].id}"]`).textContent+'».';bad[0].focus();return}
+ if(window.DRAFT){er.textContent='Не отправлено: форма пока не работает. Напишите нам в Telegram или на почту, контакты внизу страницы.';return}
  goal(f.dataset.goal||'support');location.href=f.dataset.next});
 
 /* cookies */

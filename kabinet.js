@@ -107,7 +107,7 @@ oplata(){view.innerHTML=title('Оплата и тариф')+'<div class="card"><
 eshche(){view.innerHTML=title('Ещё')+`<ul class="list plain">${[...(acct()&&SYNC.user?.owner?[['/vladelec/','Ученики школы','Прогресс и доступ, видите только вы']]:[]),['/app/#phrases','Повторение фраз',`Фраз к повторению: ${(M.S.ph||[]).filter(p=>p.due<=NOW).length}`],['/app/#talk','Разговоры','Практика без урока'],['#zapisi','Записи уроков','Видно только вам'],['#oplata','Оплата и тариф','Пробный доступ'],['#podderzhka','Поддержка','Пишет живой человек'],['#profil','Профиль','Имя и уровень'],['#nastroyki','Настройки','Данные и согласие'],['/index.html','Сайт школы','Курсы, тарифы, блог']].map(([h,t,d])=>`<li><a href="${h}"><span><strong>${t}</strong><small>${d}</small></span></a></li>`).join('')}</ul>`},
 podderzhka(){
  view.innerHTML=title('Написать в поддержку',`Ответим в течение ${CFG.reply||'1 рабочего дня'}. Вы напишете живому человеку из команды.`)+'<div class="card" id="hf"></div>';$('#hf').append($('#t-help').content.cloneNode(true));
- $('#help').onsubmit=e=>{e.preventDefault();const t=$('#h-m'),er=$('#help .err');if(!t.value.trim()){er.textContent='Напишите, что случилось.';t.focus();return}er.textContent='';
+ if($('#help'))$('#help').onsubmit=e=>{e.preventDefault();const t=$('#h-m'),er=$('#help .err');if(!t.value.trim()){er.textContent='Напишите, что случилось.';t.focus();return}er.textContent='';
   if(CFG.draft){er.textContent='Обращение не отправлено: сайт ещё в разработке. Текст остался в поле.';return}}
 },
 profil(){

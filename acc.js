@@ -76,7 +76,7 @@ const ready=(async()=>{
 
 const wipe=()=>{for(const k of Object.keys(L))if(/^vsluh-(v1|cab|seen|acc|auth|k)/.test(k))rm.call(L,k);acc=null;base=null;rev=0;clearTimeout(timer)};
 return Object.assign(me,{ready,api,flush,rpc,
- async signup({email,password,name,fam}){const d=await auth(a=>a.signUp({email,password,options:{data:{name,fam,agree:true,agree_v:'2026-12-14'},emailRedirectTo:location.origin+location.pathname}}));if(!d.session){if(d.user&&!d.user.identities?.length)throw{status:400,error:SAY.user_already_exists};return false}return true},
+ async signup({email,password,name,fam}){const d=await auth(a=>a.signUp({email,password,options:{data:{name,fam,agree:true,agree_v:'2026-12-15'},emailRedirectTo:location.origin+location.pathname}}));if(!d.session){if(d.user&&!d.user.identities?.length)throw{status:400,error:SAY.user_already_exists};return false}return true},
  signin:(email,password)=>auth(a=>a.signInWithPassword({email,password})),
  again:email=>auth(a=>a.resend({type:'signup',email,options:{emailRedirectTo:location.origin+location.pathname}})),
  forgot:email=>auth(a=>a.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'?parol'})),

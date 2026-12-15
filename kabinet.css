@@ -45,3 +45,4 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 @media(max-width:680px){.shut main{padding-bottom:40px}.find{grid-template-columns:minmax(0,1fr)}.studs li .row button{width:auto}}
 /* владелец: разделы и заявки */
 #own:empty{display:none}#own{display:flex;gap:8px;margin-bottom:20px}#own a{padding:10px 14px;border-radius:10px;text-decoration:none;color:var(--dim)}#own a[aria-current]{background:var(--gray);color:var(--ink)}#own b{font-weight:500;margin-left:4px;color:var(--err)}.find.two{grid-template-columns:minmax(0,240px) auto;justify-content:start}.ask{margin-top:14px}.ask .msg{white-space:pre-wrap;overflow-wrap:anywhere}.ask h2,.ask p{overflow-wrap:anywhere}
+.stp{margin:12px 0;padding-left:22px}.stp li+li{margin-top:8px}

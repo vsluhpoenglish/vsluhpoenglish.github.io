@@ -9,7 +9,7 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.className='on';clearTimeou
 const LV=['с нуля','A1','A2','B1','B2'],ST={open:'Доступ открыт',closed:'Доступ закрыт',wait:'Ждёт одобрения'},obj=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{};
 // Ключ просмотренного материала → материал. Одинаковые материалы разных подборок считаем один раз
 const LES={};for(const c of Object.values(KURSY))c.ls.forEach((l,i)=>{if(l.r)LES[l.r.done]??={t:l.t,k:l.r.k,task:l.r.task,n:i+1,c:c.t}});
-let D=null,R=null,at=0,q='',flt='all',rf='new';
+let D=null,R=null,T=null,at=0,q='',flt='all',rf='new';
 function calc(s){
  const done=obj(s.done),when=obj(s.at),S={level:Number.isInteger(s.level)?s.level:null,demo:s.demo,goals:Array.isArray(s.goals)?s.goals:[]},p=coursePath(S),C=KURSY[p?p.steps[p.i].href:'/podborki/s-nulya/#a1'];
  const les=Object.keys(done).filter(k=>done[k]&&LES[k]).map(k=>({...LES[k],at:+when[k]||0,ok:!!obj(s.tasks)[LES[k].k]})).sort((a,b)=>a.at-b.at);
@@ -42,12 +42,30 @@ const KIND={demo:'Заявка на демо-доступ',support:'Вопрос
 const when=t=>new Date(t).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 // Контакт пишет человек: ссылку делаем, только если это точно почта, телефон или ник в Telegram
 const reach=c=>{const t=c.trim(),d=t.replace(/[\s()-]/g,'');return/^[^\s@<>"'?&]+@[^\s@<>"'?&]+\.[^\s@<>"'?&]+$/.test(t)?['mailto:'+t,'Ответить письмом']:/^\+?\d{10,15}$/.test(d)?['tel:'+d,'Позвонить']:/^@\w{4,32}$/.test(t)?['https://t.me/'+t.slice(1),'Открыть Telegram']:null};
+/* ---- уведомления в Telegram: ключ бота владелец кладёт в Supabase сам, сюда он не попадает ---- */
+const VAULT=`https://supabase.com/dashboard/project/${new URL(window.SRV?.url||'https://x.y').hostname.split('.')[0]}/integrations/vault/secrets`;
+const tgAsk=async d=>{const{req}=await SYNC.rpc('owner_tg',{p_do:d});for(let i=0;i<12;i++){await new Promise(r=>setTimeout(r,1000));const r=await SYNC.rpc('owner_tg',{p_do:d,p_req:req});if(!r.wait)return r}throw{error:'Telegram не ответил. Попробуйте ещё раз.'}};
+function tgCard(err=''){
+ const c=$('#tg');if(!c)return;const out=u=>`href="${esc(u)}" target="_blank" rel="noopener"`;
+ c.innerHTML='<h2>Уведомления в Telegram</h2>'+(T.on?`<p>Включены${T.who?`, приходят сюда: <b>${esc(T.who)}</b>`:''}. В сообщении только вид и тема заявки, без имени и контакта.</p><div class="row"><button data-t="test">Отправить проверочное</button><button data-t="off">Отключить</button></div>`
+ :T.link?`<p>Откройте бота и нажмите в нём «Старт». Потом вернитесь сюда и проверьте подключение.</p><div class="row"><a class="btn main" ${out(T.link)}>Открыть @${esc(T.bot)}</a><button data-t="find">Проверить подключение</button></div>`
+ :T.key?`<p>Ключ бота найден. Осталось связать бота с вашим Telegram.</p><div class="row"><button class="main" data-t="bot">Подключить</button></div>`
+ :`<p>Бот напишет вам, когда придёт новая заявка.</p><ol class="stp"><li>Откройте <a ${out('https://t.me/BotFather')}>@BotFather</a>, отправьте ему /newbot, придумайте название и имя, которое заканчивается на bot. В ответ он пришлёт ключ.</li><li>Откройте <a ${out(VAULT)}>хранилище секретов Supabase</a> и нажмите Add new secret. В поле Name впишите <b>telegram_bot</b>, в поле Secret вставьте ключ и сохраните.</li><li>Вернитесь сюда и нажмите «Ключ сохранён».</li></ol><p class="mut">Ключ даёт полный доступ к боту. Никому его не присылайте.</p><div class="row"><button class="main" data-t="state">Ключ сохранён</button></div>`)+`<p class="err" role="alert">${err}</p>`}
+view.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(!b)return;const d=b.dataset.t,t=b.textContent;b.disabled=true;b.textContent='Подождите';let err='';
+ try{if(d=='state'){T=await SYNC.rpc('owner_tg',{});if(!T.key)err='Ключ пока не найден. Проверьте имя telegram_bot и что ключ вставлен целиком.'}
+  else if(d=='off'){await SYNC.rpc('owner_tg',{p_do:'off'});T={key:true};toast('Уведомления отключены')}
+  else{const r=await tgAsk(d);if(d=='bot')T={...T,bot:r.bot,link:`https://t.me/${encodeURIComponent(r.bot)}?start=${r.code}`};
+   else if(d=='test')toast('Отправлено, посмотрите в Telegram');
+   else if(r.on){T=await SYNC.rpc('owner_tg',{});toast('Уведомления включены')}else err='Бот пока не видит вашего сообщения. Откройте его по кнопке и нажмите «Старт».'}}
+ catch(x){err=x.error||'Не получилось. Попробуйте ещё раз.';if(x.error?.startsWith('Ссылка'))T={key:true}}
+ if(b.isConnected){b.disabled=false;b.textContent=t}tgCard(err)});
 const fresh=()=>(R||[]).filter(r=>!r.done).length;
 function asks(){
  if(!R)return bad('Заявки','Не удалось загрузить заявки. Обновите страницу или попробуйте позже.');
  const A=R.filter(r=>rf=='all'||r.done==(rf=='done'));
  view.innerHTML=`<h1>Заявки и обращения</h1><div class="find two"><div><label for="rf">Показать</label><select id="rf">${[['new','Без ответа'],['done','С ответом'],['all','Все']].map(([k,t])=>`<option value="${k}"${k==rf?' selected':''}>${t}</option>`).join('')}</select></div><button id="re">Обновить</button></div>
  ${A.length?A.map(r=>{const l=reach(r.contact);return`<section class="card ask"><div class="split"><p class="cap">${KIND[r.kind]}${r.topic?': '+esc(r.topic.toLowerCase()):''}</p><span class="tag ${r.done?'open':'wait'}">${r.done?'Есть ответ':'Без ответа'}</span></div><h2>${esc(r.name)||'Без имени'}</h2><p>${esc(r.contact)}</p>${r.level?`<p>Уровень: ${r.level=='0'?'с нуля':esc(r.level)}</p>`:''}${r.msg?`<p class="msg">${esc(r.msg)}</p>`:''}<p class="mut">${when(r.created)}</p><div class="row">${l?`<a class="btn main" href="${esc(l[0])}"${/^https/.test(l[0])?' target="_blank" rel="noopener"':''}>${l[1]}</a>`:''}<button data-r="${r.id}" data-do="${r.done?'new':'done'}">${r.done?'Вернуть в новые':'Ответ дан'}</button><button data-r="${r.id}" data-do="delete">Удалить</button></div></section>`}).join(''):`<div class="card"><p>${rf=='new'?'Все заявки с ответом. Новые появятся здесь.':'Пока пусто.'}</p></div>`}`;
+ if(T){const c=document.createElement('section');c.className='card ask';c.id='tg';view.append(c);tgCard()}
  $('#rf').onchange=e=>{rf=e.target.value;asks()};$('#re').onclick=e=>{e.target.disabled=true;load(true)};
 }
 view.addEventListener('click',async e=>{const b=e.target.closest('[data-r]');if(!b)return;const id=+b.dataset.r,d=b.dataset.do;
@@ -56,7 +74,7 @@ view.addEventListener('click',async e=>{const b=e.target.closest('[data-r]');if(
 const draw=()=>{const m=location.hash.match(/^#u-([\w-]+)$/),z=location.hash=='#zayavki',n=fresh();$('#own').innerHTML=`<a href="#"${z?'':' aria-current="page"'}>Пользователи</a><a href="#zayavki"${z?' aria-current="page"':''}>Заявки${n?` <b>${n}</b>`:''}</a>`;document.title=(z?'Заявки':'Пользователи')+' | Вслух';m?card(m[1]):z?asks():list()};
 const bad=(h,p,b='')=>view.innerHTML=`<h1>${h}</h1><div class="card"><p>${p}</p>${b?`<div class="row">${b}</div>`:''}</div>`;
 async function load(note){
- try{const[a,b]=await Promise.all([SYNC.rpc('owner_list',{}),SYNC.rpc('owner_requests',{}).catch(()=>null)]);D=a;R=b||R;at=Date.now();draw();if(note)toast('Обновлено')}
+ try{const[a,b,t]=await Promise.all([SYNC.rpc('owner_list',{}),SYNC.rpc('owner_requests',{}).catch(()=>null),SYNC.rpc('owner_tg',{}).catch(()=>null)]);D=a;T=T?.link&&t&&!t.on?{...T,...t}:t||T;R=b||R;at=Date.now();draw();if(note)toast('Обновлено')}
  catch(e){if(e.error&&/владельца/.test(e.error))return bad('Страница владельца','Она открывается только под аккаунтом владельца сервиса.','<a class="btn" href="/kabinet/">Мой кабинет</a>');if(D)return toast(e.error||'Не получилось обновить');bad('Не удалось загрузить',e.error||'Попробуйте позже.','<button class="main" onclick="location.reload()">Обновить</button>')}}
 view.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const s=D.list.find(s=>s.id==b.dataset.id),a=b.dataset.a;b.disabled=true;
  try{await SYNC.rpc('owner_access',{p_id:s.id,p_access:a});s.access=a;const y=scrollY;draw();scrollTo(0,y);toast(`${s.name||s.email}: ${ST[a].toLowerCase()}`)}catch(x){b.disabled=false;toast(x.error||'Не получилось. Попробуйте ещё раз.')}});

@@ -54,9 +54,10 @@ const plural=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20
 
 /* ---- произношение ---- */
 let smp=null;const quiet=()=>{smp?.pause();smp=null};
-const accChips=()=>`<div class="chips" style="margin-top:14px;align-items:center" role="group" aria-labelledby="al"><span id="al">Произношение</span>${Object.entries(ACC).map(([k,v])=>`<button data-ac="${k}" aria-pressed="${S.accent===k}">${v.n}</button>`).join('')}</div>`;
-const bindChips=f=>app.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(S.accent===b.dataset.ac)return;S.accent=b.dataset.ac;save();app.querySelectorAll('[data-ac]').forEach(x=>x.setAttribute('aria-pressed',x===b));f?.()});
-// Короткий пример выбранного произношения, когда видео стоит на паузе
+// Выбирают в кабинете; гостю без кабинета показываем выбор на экране «Сегодня»
+const accChips=()=>window.SRV&&SYNC.signed()?'':`<div class="chips" style="margin-top:24px;align-items:center" role="group" aria-labelledby="al"><span id="al">Произношение</span>${Object.entries(ACC).map(([k,v])=>`<button data-ac="${k}" aria-pressed="${S.accent===k}">${v.n}</button>`).join('')}</div>`;
+const bindChips=()=>app.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(S.accent===b.dataset.ac)return;S.accent=b.dataset.ac;save();app.querySelectorAll('[data-ac]').forEach(x=>x.setAttribute('aria-pressed',x===b));sample()});
+// Короткий пример выбранного произношения
 const sample=()=>{quiet();smp=new Audio(ACC[S.accent].s+'?v=14');smp.play().catch(()=>{})};
 
 /* ---- разговор по сценарию: общий для раздела «Разговоры» и для материала ---- */
@@ -71,7 +72,7 @@ function dialog(T,{easy,say,after}){
    const tip=[...(s.tips||[]),...COMMON].find(p=>p[0].test(x));log.push({t,s,tip:tip?.[1],ok:s.ok.test(x)});fails=0;i++;
    if(i<T.st.length){const m=T.st[i],r=m.alt?.find(p=>p[0].test(x));add('b',r?r[1]:m.b,m.ru);ask()}else{add('b',T.end);after(log)}
    $('#tk').scrollIntoView({block:i<T.st.length?'nearest':'start'})})};
- add('b',T.st[0].b,T.st[0].ru);ask();return()=>say(local(o.last));
+ add('b',T.st[0].b,T.st[0].ru);ask();
 }
 
 /* ---- экраны ---- */
@@ -128,17 +129,16 @@ today(){
   ['Повторение фраз',dn?`${dn} ${plural(dn,'фраза ждёт','фразы ждут','фраз ждут')}`:S.ph?.length?'На сегодня всё повторено':'Фразы появятся после видео и разговора','#phrases',S.ph?.length&&!dn,'Повторить',icon.book]],nx=steps.find(s=>!s[3]);
  app.innerHTML=`<section class="band sun"><div class="in hero"><div class="stack"><h1>${S.name?esc(S.name)+', сегодня':'Сегодня'} ${zero?'фразы для знакомства':'вежливые просьбы'}</h1><p>${zero?`Фразы, чтобы ${les.goal}.`:'Почему «Give me a coffee» звучит как приказ и что сказать вместо этого.'}</p>${nx?`<a class="btn main" href="${nx[2]}">${nx[5]}${nx[4]}</a>`:'<p><b>На сегодня всё открыто.</b></p>'}</div><a href="#${zero?'urok-'+les.n:'video'}" aria-label="Открыть материал" class="stage"${zero?' id="pic"':''}>${zero?'':CAFE+'<div class="bub me good">Could I have…?</div>'}</a></div></section>
  <section class="band"><div class="in cols"><div><h2>Рекомендации на сегодня</h2><ul class="list">${steps.map(s=>`<li><span class="dot ${s[3]?'done':''}">${s[3]?icon.ok:s[5]}</span><div><h3>${s[0]}</h3><p class="dim small">${s[1]}</p></div><a class="btn" href="${s[2]}">${s[3]?'Ещё раз':s[4]}</a></li>`).join('')}</ul></div>
- <div><h2>Уровень ${LV[S.level]}</h2>${S.demo?'<p class="dim small" style="margin-top:8px">Пример: вы ещё не проходили тест.</p>':''}${bars()}<div class="row" style="margin-top:16px;gap:24px"><a class="btn" href="#test">${S.demo?'Пройти тест':'Пройти заново'}</a><button class="link" id="new">Новый пользователь</button></div><p id="nq"></p></div></div></section>`;
+ <div><h2>Уровень ${LV[S.level]}</h2>${S.demo?'<p class="dim small" style="margin-top:8px">Пример: вы ещё не проходили тест.</p>':''}${bars()}<div class="row" style="margin-top:16px;gap:24px"><a class="btn" href="#test">${S.demo?'Пройти тест':'Пройти заново'}</a><button class="link" id="new">Новый пользователь</button></div><p id="nq"></p>${accChips()}</div></div></section>`;bindChips();
  if(zero)UROK.poster($('#pic'),les.n);
  $('#new').onclick=()=>{$('#nq').innerHTML=`<span class="small">${window.SRV&&SYNC.signed()?'История и фразы в вашем аккаунте сотрутся.':'Профиль и фразы на этом устройстве сотрутся.'}</span> <button id="ny">Стереть и начать</button>`;$('#ny').onclick=()=>{S={};save();go('start')}};
 },
 video(){
- app.innerHTML=`<section class="band"><div class="in cols"><div><h2>Как попросить вежливо</h2>${accChips()}<div class="stage" id="st" style="margin-top:16px"></div><div class="ctl"><button class="main" id="pp" aria-label="Играть">${icon.play}</button><input type="range" id="sk" min="0" max="41" step="0.1" value="0" aria-label="Перемотка"><span id="tm" class="small">0:00</span><button id="sp" aria-label="Скорость">1×</button></div><div id="tu"></div></div>
+ app.innerHTML=`<section class="band"><div class="in cols"><div><h2>Как попросить вежливо</h2><div class="stage" id="st" style="margin-top:16px"></div><div class="ctl"><button class="main" id="pp" aria-label="Играть">${icon.play}</button><input type="range" id="sk" min="0" max="41" step="0.1" value="0" aria-label="Перемотка"><span id="tm" class="small">0:00</span><button id="sp" aria-label="Скорость">1×</button></div><div id="tu"></div></div>
  <div><h2>Другие материалы</h2><ul class="list">${UROK.all.map(l=>`<li class="plain"><div><h3>${l.t}</h3><p class="dim small">С нуля, ${l.dur}</p></div><a class="btn" href="#urok-${l.n}">Открыть</a></li>`).join('')}${SOON.map(s=>`<li class="plain"><div><h3>${s[0]}</h3><p class="dim small">${s[1]}</p></div><span class="dim small">В планах</span></li>`).join('')}</ul></div></div></section>`;
  const a=audio=new Audio();let asked=false,raf=0;
  // blob нужен, чтобы перемотка работала на любом сервере
  let vo=S.accent;const F=()=>warp(vo,a.currentTime);
- // at — секунда анимации, с которой продолжить после смены произношения
  const load=async(at=0,play)=>{const v=ACC[vo],my=vo;a.pause();$('#sk').max=v.len;let u=v.f;try{const r=await fetch(v.f,{cache:'no-cache'});if(r.ok)u=URL.createObjectURL(await r.blob())}catch{}
   if(audio!==a||my!==vo)return;const rate=a.playbackRate;a.src=u;a.defaultPlaybackRate=a.playbackRate=rate;if(at)a.currentTime=warp(vo,at,1);if(play)a.play().catch(()=>{})};
  let film=FILM.mount($('#st'),vo);
@@ -153,17 +153,16 @@ video(){
  $('#pp').onclick=()=>{if(a.paused){hush();quiet();if(a.ended)asked=false;$('#tu').innerHTML='';a.play().catch(()=>$('#tu').innerHTML='<p class="note" style="margin-top:12px">Не удалось включить звук. Обновите страницу.</p>')}else a.pause()};
  $('#sk').oninput=e=>{a.currentTime=+e.target.value;if(F()<TURN)asked=false;show(+e.target.value)};
  $('#sp').onclick=e=>{a.playbackRate=a.playbackRate==1?.75:a.playbackRate==.75?1.25:1;e.target.textContent=String(a.playbackRate).replace('.',',')+'×'};
- bindChips(()=>{const at=a.ended?0:F(),play=!a.paused;vo=S.accent;film=FILM.mount($('#st'),vo);load(at,play);show(at?warp(vo,at,1):0);if(!play)sample()});
  show(0);load();
 },
 talk(k){
  if(!TALKS[k]){
   app.innerHTML=`<section class="band sun"><div class="in stack"><h1>О чём поговорим?</h1><p>Собеседник ждёт ответа вслух. В конце разберём ошибки на русском.</p></div></section><section class="band"><div class="in"><ul class="list" style="margin:0">${order().map(g=>`<li><span class="dot ${S.done?.[g]?'done':''}">${S.done?.[g]?icon.ok:icon.mic}</span><div><h3>${TALKS[g].t}</h3><p class="dim small">${GOALS[g]}. ${TALKS[g].d}</p></div><a class="btn" href="#talk-${g}">${S.done?.[g]?'Ещё раз':'Начать'}</a></li>`).join('')}</ul>${S.own?`<p class="dim" style="margin-top:20px">Ваша цель «${esc(S.own)}» сохранена. Отдельных разговоров под неё пока нет.</p>`:''}</div></section>`;return}
  const T=TALKS[k],easy=(S.level??2)<=2;
- app.innerHTML=`<section class="band"><div class="chat"><h2>${T.t}</h2><p class="dim">${T.who}. ${T.d}</p>${accChips()}<div id="ms" aria-live="polite"></div><div class="task" id="tk"></div></div></section>`;
+ app.innerHTML=`<section class="band"><div class="chat"><h2>${T.t}</h2><p class="dim">${T.who}. ${T.d}</p><div id="ms" aria-live="polite"></div><div class="task" id="tk"></div></div></section>`;
  const review=log=>{const bad=log.filter(l=>l.tip||!l.ok).length;S.done??={};S.done[k]=1;S.err=[...log.filter(l=>l.tip).map(l=>({said:l.t,right:l.s.s,why:l.tip})),...(S.err||[])].slice(0,10);log.forEach(l=>addPhrase(l.s.s,l.s.sr));save();
   $('#tk').innerHTML=`<h2>${bad?`Разберём ${bad} ${plural(bad,'реплику','реплики','реплик')}`:'Собеседник вас понял'}</h2>${log.map(l=>`<div class="tip"><p><b lang="en">${esc(l.t)}</b></p><p>${l.tip||(l.ok?'Ответ подошёл к ситуации.':'Ответ не совсем подошёл к вопросу.')}</p>${norm(l.t)===norm(l.s.s)?'':`<p class="dim">Можно сказать: <span lang="en">${l.s.s}</span></p>`}</div>`).join('')}<p class="dim small" style="margin-top:14px">Разбор ловит частые ошибки русскоязычных и может пропустить редкие.</p><div class="row" style="margin-top:18px"><a class="btn main" href="#phrases">Повторить фразы</a><button id="ag">Ещё раз</button></div>`;$('#ag').onclick=route};
- const again=dialog(T,{easy,say:speak,after:review});bindChips(again);
+ dialog(T,{easy,say:speak,after:review});
 },
 phrases(){
  const q=due(),all=S.ph||[];
@@ -175,7 +174,7 @@ phrases(){
   $('#nn').onclick=()=>{p.step=0;S.ph=[...all.filter(x=>x!==p),p];save();route()}};
  $('#ac').innerHTML='<div id="an"></div><button class="link" id="op">Показать ответ</button>';answer($('#an'),t=>open(t),'Сказать по-английски');$('#op').onclick=()=>{hush();open()};
 }};
-V.urok=n=>UROK({get S(){return S},save,app,$,esc,norm,icon,slug,plural,answer,dialog,accChips,bindChips,hush,quiet,addPhrase,COMMON,setLevel0,hold:a=>audio=a},n);
+V.urok=n=>UROK({get S(){return S},save,app,$,esc,norm,icon,slug,plural,answer,dialog,hush,quiet,addPhrase,COMMON,setLevel0,hold:a=>audio=a},n);
 function setLevel0(){if(S.level==null){S.lv={r:0,l:0,w:0,s:0};S.level=0;S.ph??=[];S.done??={};save()}}
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
 function route(){
@@ -188,5 +187,8 @@ function route(){
  if((r=='talk'||r=='urok'&&arg>1)&&window.SRV?.url&&!SYNC.signed())app.innerHTML=`<section class="band sun"><div class="in stack"><h1>${r=='talk'?'Разговоры открываются':'Этот материал открывается'} после регистрации</h1><p>Она бесплатная и занимает минуту. Ваша история сохранится.</p><p class="row"><a class="btn main" href="/vhod/?novyy">Зарегистрироваться</a><a class="btn" href="/vhod/">Войти</a></p></div></section>`;else V[r](arg);
  scrollTo(0,0);
 }
+// Вернулись кнопкой «Назад», а произношение за это время сменили в кабинете
+addEventListener('pageshow',e=>e.persisted&&location.reload());
+addEventListener('storage',e=>{if(e.key==KEY)try{const a=JSON.parse(e.newValue)?.accent;if(ACC[a])S.accent=a}catch{}});
 addEventListener('hashchange',route);route();
 }

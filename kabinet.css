@@ -46,3 +46,6 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 /* владелец: разделы и заявки */
 #own:empty{display:none}#own{display:flex;gap:8px;margin-bottom:20px}#own a{padding:10px 14px;border-radius:10px;text-decoration:none;color:var(--dim)}#own a[aria-current]{background:var(--gray);color:var(--ink)}#own b{font-weight:500;margin-left:4px;color:var(--err)}.find.two{grid-template-columns:minmax(0,240px) auto;justify-content:start}.ask{margin-top:14px}.ask .msg{white-space:pre-wrap;overflow-wrap:anywhere}.ask h2,.ask p{overflow-wrap:anywhere}
 .stp{margin:12px 0;padding-left:22px}.stp li+li{margin-top:8px}
+/* выбор произношения */
+.acc{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}.acc>div:first-child{flex:1 1 280px}.two{display:flex;gap:8px}.two button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+@media(max-width:680px){.two{width:100%}.two button{flex:1;justify-content:center;padding:10px 8px}}

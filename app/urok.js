@@ -32,9 +32,9 @@ function run(X,n=1){
 
  function draw(){
   stop.push(mute);const[k,...a]=L.flow[st.i],n=L.flow.length;
-  app.innerHTML=`<section class="band les"><div class="in cols"><div><div class="prog" role="progressbar" aria-label="Ход материала" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${st.i+1}">${L.flow.map((_,i)=>`<i class="${i<st.i?'past':i==st.i?'on':''}"></i>`).join('')}</div><p class="dim small">Материал ${L.n}. ${L.t}. Шаг ${st.i+1} из ${n}</p><h1 class="h">${title(L.flow[st.i])}</h1>${k=='review'?'':X.accChips()}<div id="step"></div></div><aside><details ${innerWidth>820?'open':''}><summary>Весь материал</summary><ol class="steps">${L.flow.map((f,i)=>`<li><button data-go="${i}" ${i==st.i?'aria-current="step"':''} class="${i<st.max?'past':''}">${title(f)}</button></li>`).join('')}</ol></details><details><summary>Другие материалы</summary><ul class="steps">${ALL.map(l=>`<li><a href="#urok-${l.n}" ${l.n==L.n?'aria-current="page"':''}>${l.n}. ${l.t}</a></li>`).join('')}</ul></details></aside></div></section>${L.list?spisok():''}`;bindList();
+  app.innerHTML=`<section class="band les"><div class="in cols"><div><div class="prog" role="progressbar" aria-label="Ход материала" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${st.i+1}">${L.flow.map((_,i)=>`<i class="${i<st.i?'past':i==st.i?'on':''}"></i>`).join('')}</div><p class="dim small">Материал ${L.n}. ${L.t}. Шаг ${st.i+1} из ${n}</p><h1 class="h">${title(L.flow[st.i])}</h1><div id="step"></div></div><aside><details ${innerWidth>820?'open':''}><summary>Весь материал</summary><ol class="steps">${L.flow.map((f,i)=>`<li><button data-go="${i}" ${i==st.i?'aria-current="step"':''} class="${i<st.max?'past':''}">${title(f)}</button></li>`).join('')}</ol></details><details><summary>Другие материалы</summary><ul class="steps">${ALL.map(l=>`<li><a href="#urok-${l.n}" ${l.n==L.n?'aria-current="page"':''}>${l.n}. ${l.t}</a></li>`).join('')}</ul></details></aside></div></section>${L.list?spisok():''}`;bindList();
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
-  let change=V[k]($('#step'),...a);X.bindChips(()=>change?.());
+  V[k]($('#step'),...a);
  }
  // Большой список внизу материала: слово, как звучит, перевод и кнопка с голосом
  const spisok=()=>`<section class="band soft" id="list"><div class="in"><h2>${L.list.t}: большой список</h2><p>${L.list.d}</p><p class="dim small">Заглавными буквами отмечено ударение. Русские буквы передают звук приблизительно, точнее слушайте диктора.${L.list.g.some(g=>g[1].some(w=>/th/.test(w[1])))?' Пометка (th): язык между зубами.':''}</p><p><a class="btn" href="/spisok/${L.list.slug}/">Открыть список для печати</a></p><div class="sps">${L.list.g.map(([h,w])=>`<div><h3>${h}</h3><ul>${w.map(x=>`<li><button data-w="${x[0]}" aria-label="Послушать: ${x[0]}">${icon.play}</button><span><b lang="en">${x[0]}</b><small>${x[1]}</small></span><span>${x[2]}</span></li>`).join('')}</ul></div>`).join('')}</div></div></section>`;
@@ -65,7 +65,6 @@ function run(X,n=1){
   $('#sk').oninput=e=>{const t=+e.target.value;wait=-1;X.hush();$('#tu').innerHTML='';a.currentTime=t;M.scenes.forEach((s,i)=>{if(s.end>t)passed.delete(i)});show()};
   $('#sp').onclick=e=>{a.playbackRate=a.playbackRate==1?.75:a.playbackRate==.75?1.25:1;e.target.textContent=String(a.playbackRate).replace('.',',')+'×'};
   load();
-  return()=>{const t=a.currentTime,n=M?Math.max(0,M.scenes.findLastIndex(s=>s.t<=t)):0,w=wait,go=!a.paused;load(t?{n,u:t-M.scenes[n].t}:null,go);if(w<0&&!go)play(L.phrases[0][0])};
  },
 
  drill(el,from,to){
@@ -80,12 +79,12 @@ function run(X,n=1){
    const hear=()=>{if(r==2)el.querySelector('.en').textContent=en;play(en,r==0?.75:1).then(ok=>{if(ok!=null&&alive())ask(ok&&hands)})};
    $('#re').onclick=()=>hear();$('#sk').onclick=on;ask(false);if(r<2)hear();else if(hands)later(()=>ask(true),300)};
   const done=()=>{el.innerHTML=`<div class="turn" style="margin-top:20px"><h2>Фразы повторены</h2><ul class="plain">${P.map(p=>`<li><b lang="en">${p[0]}</b> ${p[1]}</li>`).join('')}</ul></div>`;foot(el)};
-  stop.push(()=>cur=null);step();return()=>{if(cur)$('#re').click()};
+  stop.push(()=>cur=null);step();
  },
 
  talk(el,n){
   const T=L.talks[n];el.innerHTML=`<p class="dim" style="margin-top:12px">${T.where}. ${T.hints?'Перевод и пример ответа видны сразу.':'Перевод и пример можно открыть кнопкой.'}</p><div id="ms" aria-live="polite"></div><div class="task" id="tk"></div>`;
-  return X.dialog(T,{easy:T.hints,say:t=>play(t),after:log=>{
+  X.dialog(T,{easy:T.hints,say:t=>play(t),after:log=>{
    const w=log.filter(l=>l.tip||!l.ok);st.errs=[...w.filter(l=>l.tip).map(l=>({said:l.t,right:l.s.s,why:l.tip})),...(st.errs||[])];X.save();
    $('#tk').innerHTML=`<h2>${w.length?'Что можно сказать точнее':'Собеседник вас понял, ошибок не заметили'}</h2>${w.map(l=>`<div class="tip"><p><b lang="en">${esc(l.t)}</b></p><p>${l.tip||'Ответ не совсем подошёл к вопросу.'}</p><p class="dim">Можно сказать: <span lang="en">${l.s.s}</span></p></div>`).join('')}<div class="row" id="fr" style="margin-top:18px"></div>`;
    foot($('#fr')).style.marginTop=0;const b=document.createElement('button');b.textContent='Поговорить ещё раз';b.onclick=()=>go(st.i);$('#fr').append(b)}});
@@ -113,7 +112,7 @@ function run(X,n=1){
    const hear=()=>play(h).then(ok=>ok!=null&&alive()&&X.answer($('#an'),got,'Ответить',{short:1,auto:ok&&hands}));
    X.answer($('#an'),got,'Ответить',{short:1});$('#re').onclick=hear;$('#sk').onclick=()=>{tries++;open();$('#fb').innerHTML=`Можно ответить: <b lang="en">${ex}</b>`};hear()};
   const done=()=>{el.innerHTML=`<div class="turn" style="margin-top:20px"><h2>С первого раза: ${good} из ${L.quick.length}</h2><p>${good>7?'Вы отвечаете уверенно.':'Этот шаг можно повторить в любой момент из списка.'}</p></div>`;foot(el)};
-  stop.push(()=>cur=null);step();return()=>cur&&$('#re').click();
+  stop.push(()=>cur=null);step();
  },
 
  recall(el){

@@ -4,13 +4,13 @@
 <title>Вслух</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=30"></head>
+<link rel="stylesheet" href="style.css?v=32"></head>
 <body>
-<header id="top"><a class="logo" href="/" aria-label="Вслух, на главную">Вслух</a><nav id="nav" aria-label="Разделы"></nav></header>
+<header id="top"><a class="logo" href="/" aria-label="Вслух, на главную">Вслух</a><nav id="nav" aria-label="Разделы"></nav><a class="cab" id="cab" href="/kabinet/">Кабинет</a></header>
 <main id="app" tabindex="-1"></main>
-<script src="/mode.js?v=30"></script><script src="/acc.js?v=30"></script>
+<script src="/mode.js?v=32"></script><script src="/acc.js?v=32"></script>
 <script>SYNC.ready.then(m=>{
  // Доступ закрыт: материалы не загружаем, объяснение показывает кабинет
  if(m.state=='closed')return location.replace('/kabinet/');SYNC.on(s=>{if(s=='closed')location.replace('/kabinet/')});
- ["/routes.js?v=30","/path.js?v=30","data.js?v=30","lesson.js?v=30","lessons/a1-01.js?v=30","lessons/a1-02.js?v=30","lessons/a1-03.js?v=30","lessons/a1-04.js?v=30","kino.js?v=30","film-1.js?v=30","film-2.js?v=30","film-3.js?v=30","film-4.js?v=30","urok.js?v=30","app.js?v=30"].forEach(u=>{const s=document.createElement('script');s.src=u;s.async=false;document.body.append(s)})})</script>
+ ["/routes.js?v=32","/path.js?v=32","/courses.js?v=32","data.js?v=32","lesson.js?v=32","lessons/a1-01.js?v=32","lessons/a1-02.js?v=32","lessons/a1-03.js?v=32","lessons/a1-04.js?v=32","kino.js?v=32","film-1.js?v=32","film-2.js?v=32","film-3.js?v=32","film-4.js?v=32","urok.js?v=32","app.js?v=32"].forEach(u=>{const s=document.createElement('script');s.src=u;s.async=false;document.body.append(s)})})</script>
 </body></html>

@@ -133,8 +133,18 @@ today(){
  if(zero)UROK.poster($('#pic'),les.n);
  $('#new').onclick=()=>{$('#nq').innerHTML=`<span class="small">${window.SRV&&SYNC.signed()?'История и фразы в вашем аккаунте сотрутся.':'Профиль и фразы на этом устройстве сотрутся.'}</span> <button id="ny">Стереть и начать</button>`;$('#ny').onclick=()=>{S={};save();go('start')}};
 },
+// Все материалы: отсюда можно перейти к любому готовому, порядок не навязываем
+materialy(){
+ const C=KURSY['/podborki/s-nulya/#a1'],d=S.done||{},guest=window.SRV?.url&&!SYNC.signed();let i=0;
+ const row=(n,t,sub,href,done,act)=>`<li class="${href?'':'off'}"><span class="dot ${done?'done':''}">${done?icon.ok:n}</span><div><h3>${t}</h3><p class="dim small">${sub}</p></div>${href?`<a class="btn" href="${href}" aria-label="${act}: ${t}">${act}</a>`:'<span class="dim small">Готовится</span>'}</li>`;
+ const one=l=>{const n=++i,U=l.r&&UROK.all.find(u=>u.id==l.r.k);if(!U)return row(n,l.t,l.gr||'');
+  const p=UROK.place(S,U),done=d[U.id],on=!done&&p?.i>0,lock=guest&&n>1;
+  return row(n,l.t,lock?'Откроется после бесплатной регистрации':done?`Просмотрен · ${U.dur}`:on?`Вы остановились на шаге ${p.i+1} из ${U.flow.length}`:U.dur[0].toUpperCase()+U.dur.slice(1),'#urok-'+U.n,done,lock?'Открыть':done?'Ещё раз':on?'Продолжить':'Начать')};
+ app.innerHTML=`<section class="band sun"><div class="in stack"><h1>Все материалы</h1><p>Выберите любой готовый. Место, где вы остановились, сохраняется.</p></div></section><section class="band"><div class="in">${C.mod.map(([m,n],j)=>`<h2${j?' style="margin-top:40px"':''}>${m}</h2><ul class="list mats">${C.ls.slice(i,i+n).map(one).join('')}</ul>`).join('')}
+ <h2 style="margin-top:40px">Короткое видео</h2><ul class="list mats">${row(icon.play,'Как попросить вежливо','40 секунд, уровень A2','#video',d.video,d.video?'Ещё раз':'Смотреть')}</ul></div></section>`;
+},
 video(){
- app.innerHTML=`<section class="band"><div class="in cols"><div><h2>Как попросить вежливо</h2><div class="stage" id="st" style="margin-top:16px"></div><div class="ctl"><button class="main" id="pp" aria-label="Играть">${icon.play}</button><input type="range" id="sk" min="0" max="41" step="0.1" value="0" aria-label="Перемотка"><span id="tm" class="small">0:00</span><button id="sp" aria-label="Скорость">1×</button></div><div id="tu"></div></div>
+ app.innerHTML=`<section class="band"><div class="in cols"><div><a class="up" href="#materialy">← Все материалы</a><h2>Как попросить вежливо</h2><div class="stage" id="st" style="margin-top:16px"></div><div class="ctl"><button class="main" id="pp" aria-label="Играть">${icon.play}</button><input type="range" id="sk" min="0" max="41" step="0.1" value="0" aria-label="Перемотка"><span id="tm" class="small">0:00</span><button id="sp" aria-label="Скорость">1×</button></div><div id="tu"></div></div>
  <div><h2>Другие материалы</h2><ul class="list">${UROK.all.map(l=>`<li class="plain"><div><h3>${l.t}</h3><p class="dim small">С нуля, ${l.dur}</p></div><a class="btn" href="#urok-${l.n}">Открыть</a></li>`).join('')}${SOON.map(s=>`<li class="plain"><div><h3>${s[0]}</h3><p class="dim small">${s[1]}</p></div><span class="dim small">В планах</span></li>`).join('')}</ul></div></div></section>`;
  const a=audio=new Audio();let asked=false,raf=0;
  // blob нужен, чтобы перемотка работала на любом сервере
@@ -180,9 +190,11 @@ const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
 function route(){
  if(!ACC[S.accent])S.accent='gb';
  hush();quiet();UROK.stop?.();if(audio){const a=audio;audio=null;a.pause()}
- let [r,arg]=(location.hash.slice(1)||'today').split('-');if(!V[r])r='today';if(S.level==null&&!['test','video','talk','urok'].includes(r))r='start';
+ let [r,arg]=(location.hash.slice(1)||'today').split('-');if(!V[r])r='today';if(S.level==null&&!['test','video','talk','urok','materialy'].includes(r))r='start';
  const full=['start','test','result'].includes(r);document.body.classList.toggle('nav',!full);
- $('#nav').innerHTML=full?'':[['today','Сегодня'],[S.level===0||r=='urok'?'urok':'video','Материалы'],['talk','Разговоры'],['phrases','Фразы']].map(x=>`<a href="#${x[0]}" ${x[0]==r?'aria-current="page"':''}>${x[1]}</a>`).join('');
+ // Выход в кабинет виден на всех экранах; место в материале сохраняется само
+ const cab=window.SRV&&SYNC.signed();$('#cab').textContent=cab?'Кабинет':'Войти';$('#cab').href=cab?'/kabinet/':'/vhod/';
+ $('#nav').innerHTML=full?'':[['today','Сегодня'],['materialy','Материалы'],['talk','Разговоры'],['phrases','Фразы']].map(x=>`<a href="#${x[0]}" ${x[0]==(['urok','video'].includes(r)?'materialy':r)?'aria-current="page"':''}>${x[1]}</a>`).join('');
  // Когда есть аккаунты, гостю открыты тест и два материала, остальное — после регистрации
  if((r=='talk'||r=='urok'&&arg>1)&&window.SRV?.url&&!SYNC.signed())app.innerHTML=`<section class="band sun"><div class="in stack"><h1>${r=='talk'?'Разговоры открываются':'Этот материал открывается'} после регистрации</h1><p>Она бесплатная и занимает минуту. Ваша история сохранится.</p><p class="row"><a class="btn main" href="/vhod/?novyy">Зарегистрироваться</a><a class="btn" href="/vhod/">Войти</a></p></div></section>`;else V[r](arg);
  scrollTo(0,0);

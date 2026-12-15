@@ -36,7 +36,7 @@ function model(){
   // Следующий материал: первый неоткрытый из готовых, а если готовых нет — просто первый неоткрытый
   M.next=C.ls.findIndex(l=>l.r&&!is(l));if(M.next<0)M.next=C.ls.findIndex(l=>!is(l));
   M.state=i=>is(C.ls[i])?'done':i==M.next?'now':'next';
-  M.block=i=>{const l=C.ls[i];if(!l.r)return'Этот материал ещё готовится.';const p=C.ls.findIndex((x,j)=>j<i&&x.r&&!is(x));return p<0||is(l)?'':`Сначала откройте материал ${p+1}.`}}
+  M.block=i=>{return C.ls[i].r?'':'Этот материал ещё готовится.'}}
  // История: просмотренные материалы всех подборок по порядку
  const seen=new Set();M.past=[C,...Object.values(KURSY)].filter(Boolean).flatMap(c=>c.ls.map((l,i)=>({l,i,c}))).filter(x=>is(x.l)&&!seen.has(x.l.r.done)&&seen.add(x.l.r.done)).map(x=>({...x,at:at[x.l.r.done]||NOW})).sort((a,b)=>a.at-b.at);
  M.last=M.past.at(-1);M.week=M.past.filter(x=>NOW-x.at<7*DAY).length;
@@ -84,7 +84,7 @@ glavnaya(){
 },
 materialy(){
  const{C}=M;let i=0;const path=coursePath(M.S);
- view.innerHTML=title('Материалы',C?`${C.t} · ${C.from} → ${C.to}`:'Выберите подборку, и её материалы появятся здесь.')+(C?C.mod.map(([m,n])=>`<h2 class="h">${m}</h2><ul class="list">${C.ls.slice(i,i+=n).map((l,j)=>{const k=i-n+j,s=M.state(k);return`<li><a href="#material-${k+1}"><b class="sq ${s}">${k+1}</b><span><strong>${l.t}</strong>${l.gr?`<small>${l.gr}</small>`:''}</span><em>${s=='done'?'Просмотрен':!l.r?'Готовится':M.block(k)?'Ещё не открыт':'Можно открыть'}</em></a></li>`}).join('')}</ul>`).join(''):'<div class="row"><a class="btn main" href="/podborki/">Выбрать подборку</a></div>')
+ view.innerHTML=title('Материалы',C?`${C.t} · ${C.from} → ${C.to}`:'Выберите подборку, и её материалы появятся здесь.')+(C?C.mod.map(([m,n])=>`<h2 class="h">${m}</h2><ul class="list">${C.ls.slice(i,i+=n).map((l,j)=>{const k=i-n+j,s=M.state(k);return`<li><a href="#material-${k+1}"><b class="sq ${s}">${k+1}</b><span><strong>${l.t}</strong>${l.gr?`<small>${l.gr}</small>`:''}</span><em>${s=='done'?'Просмотрен':l.r?'Можно открыть':'Готовится'}</em></a></li>`}).join('')}</ul>`).join(''):'<div class="row"><a class="btn main" href="/podborki/">Выбрать подборку</a></div>')
  +`<h2 class="h">Подборки для вас</h2>${path?`<ol class="path">${path.steps.map((x,n)=>`<li class="${n<path.i?'past':n==path.i?'now':''}">${x.t}${n==path.i?'<small>Рекомендуем сейчас</small>':''}</li>`).join('')}</ol>`:'<p>Ответьте на короткий тест, и мы подскажем, с какой подборки начать.</p><div class="row"><a class="btn" href="/app/#test">Подобрать материалы</a></div>'}`;
 },
 material(n){

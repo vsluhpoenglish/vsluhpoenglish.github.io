@@ -1,4 +1,4 @@
-// Мультфильм урока 1. Кадр целиком зависит от секунды озвучки t, поэтому пауза, перемотка и скорость работают сами.
+// Мультфильм «Как попросить вежливо». Кадр целиком зависит от секунды озвучки t, поэтому пауза, перемотка и скорость работают сами.
 const FILM={mount(el,acc='gb'){
  const C={sun:'#ffd23f',ink:'#1d1a14',red:'#d93a20',blue:'#2f6f9e',sky:'#a9d6f5',cream:'#fff5d6',green:'#11734a'};
  const g=(n,s,x='')=>`<g data-n="${n}" ${x}>${s}</g>`;
@@ -17,9 +17,7 @@ const FILM={mount(el,acc='gb'){
  const counter=`<rect x="-60" y="330" width="920" height="190" fill="#a8541f"/><rect x="-60" y="322" width="920" height="22" fill="#d4793a"/><path d="M-60 402h920" stroke="#8a4216" stroke-width="4"/>`;
  const steam=n=>g(n,'<path d="M-14-34q-12-14 0-28t0-26M12-36q-12-14 0-28t0-24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>');
 
- el.innerHTML=`<svg viewBox="0 0 800 450" role="img" aria-label="Мультфильм урока" style="font-family:Onest,system-ui,sans-serif">`+
- // Приветствие школы
- g('sch',`<rect width="800" height="450" fill="${C.sky}"/><circle cx="215" cy="470" r="250" fill="${C.sun}"/>`+g('hz',barista('H',C.green,1))+bub('hi',txt('Привет!',17,50),270,96,-1)+g('on',txt('Онлайн-школа',0,46))+g('logo',`<path d="M-175 75V-35q0-40 40-40h270q40 0 40 40v70q0 40-40 40z" fill="#fff"/>${txt('Вслух',32,94)}`)+[0,1,2].map(i=>`<path data-n="wv${i}" d="M${198+i*24} ${-24-i*15}q${16+i*9} ${24+i*15} 0 ${48+i*30}" transform="translate(533 270)" fill="none" stroke="${C.red}" stroke-width="10" stroke-linecap="round"/>`).join(''))+
+ el.innerHTML=`<svg viewBox="0 0 800 450" role="img" aria-label="Мультфильм" style="font-family:Onest,system-ui,sans-serif">`+
  // 0. Заставка
  g('s0',`<rect width="800" height="450" fill="${C.sun}"/>`+g('i1',`<circle r="78" fill="${C.red}"/><g transform="scale(.95)">${cup}</g>`)+g('i2',`<circle r="78" fill="${C.blue}"/>${bill}`)+g('i3',`<circle r="78" fill="${C.green}"/><g transform="scale(.9)">${glass('w0')}</g>`)+['Как','вежливо','попросить','что угодно'].map((s,i)=>g('h'+i,txt(s,0,56).replace('middle','start'))).join('')+g('sw',`<rect x="-14" y="-128" width="28" height="30" rx="6" fill="${C.ink}"/><circle r="102" fill="#fff" stroke="${C.ink}" stroke-width="12"/><path d="M0-82v14M82 0h-14M0 82v-14M-82 0h14" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/><path data-n="hand" d="M0 12v-72" stroke="${C.red}" stroke-width="9" stroke-linecap="round"/><circle r="9" fill="${C.red}"/>`)+g('min',txt('1 минута',0,64).replace('middle','start')))+
  // 1, 6, 7. Кафе
@@ -48,21 +46,14 @@ const FILM={mount(el,acc='gb'){
  // Лицо: mood от 1 (улыбка) до -1 (хмурится); моргает раз в 3 секунды
  const face=(p,t,m)=>{const bl=calm?1:(t%3.1>2.95?.12:1);for(const e of['e1','e2'])N[p+e].setAttribute('ry',5*bl);N[p+'m'].setAttribute('d',`M-17 ${25-m*2}Q0 ${25+m*15} 17 ${25-m*2}`);const b=m<0?-m*8:0,u=m>0?-3*m:0;N[p+'b1'].setAttribute('d',`M-28 ${-13-b/2+u}L-8 ${-13+b+u}`);N[p+'b2'].setAttribute('d',`M28 ${-13-b/2+u}L8 ${-13+b+u}`);P(p+'head',0,sin(t,2.2)*2,1,sin(t,1.3)*2)};
  // начало сцены, имя, цвет перехода
- const SC=[[-99,'sch'],[0,'s0',C.red],[6.1,'cafe',C.red],[10.6,'s2',C.ink],[14.3,'s3',C.red],[18.95,'s4',C.ink],[24.6,'s5',C.sun],[29.2,'cafe',C.red],[33.75,'s5',C.sun],[36.45,'cafe',C.green]];
+ const SC=[[0,'s0'],[6.1,'cafe',C.red],[10.6,'s2',C.ink],[14.3,'s3',C.red],[18.95,'s4',C.ink],[24.6,'s5',C.sun],[29.2,'cafe',C.red],[33.75,'s5',C.sun],[36.45,'cafe',C.green]];
 
- // Сцены размечены от конца приветствия, оно длится INTRO секунд
- const INTRO=2.62;
- return at=>{const t=at-INTRO;
+ return t=>{
   let i=SC.findLastIndex(s=>s[0]<=t);if(i<0)i=0;const now=SC[i][1],S0=SC[i][0];
-  for(const n of['sch','s0','cafe','s2','s3','s4','s5'])N[n].style.display=n===now?'':'none';
+  for(const n of['s0','cafe','s2','s3','s4','s5'])N[n].style.display=n===now?'':'none';
   const w=calm?null:SC.find(s=>s[2]&&Math.abs(t-s[0])<.4);N.wipe.style.display=w?'':'none';
   if(w){const q=(t-w[0])/.4;N.wipe.setAttribute('fill',w[2]);N.wipe.setAttribute('transform',`translate(${400+q*1150} 0)`)}
 
-  if(now=='sch'){
-   P('hz',205,mix(380,250,out(k(at,0,.4)))+sin(at,2)*2,1.2);face('H',at,1);P('Harm',74,100,1,sin(at,13)*16*(1-k(at,1.3,.3))+k(at,1.3,.4)*12);
-   pop('hi',400,120,at,.05,.95);const q=out(k(at,1.05,.4));P('on',535,150+(1-q)*30,1,0,q);pop('logo',535,270,at,1.6,1e9,-8);
-   [0,1,2].forEach(j=>N['wv'+j].setAttribute('opacity',calm?1:k(at,1.95+j*.12,.15)));
-  }
   if(now=='s0'){
    pop('sw',225,235,t,.2,2.25);N.hand.setAttribute('transform',`rotate(${360*io(k(t,.5,1.7))})`);const qm=out(k(t,.75,.35));P('min',390,256+(1-qm)*30,1,0,qm*(1-k(t,2.25,.2)));
    [[190,160],[350,210],[500,250],[490,0]].forEach((_,j)=>{const a=[2.45,2.65,3.05,3.6][j],q=out(k(t,a,.5)),pos=[[130,120],[345,120],[260,190],[260,260]][j];P('h'+j,[64,188,64,64][j],[110,110,178,246][j]+(1-q)*50,1,0,q)});

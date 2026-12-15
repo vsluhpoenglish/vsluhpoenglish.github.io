@@ -1,10 +1,10 @@
-// Урок «Поздороваться и представиться»: видео в четырёх частях, повторение, слух, быстрые ответы, разговоры, итог.
+// Материал «Поздороваться и представиться»: видео в четырёх частях, повторение, слух, быстрые ответы, разговоры, итог.
 // Порядок шагов и тексты приходят из LESSON_A1 (собирает src/build.mjs), озвучка лежит в audio/a1-01.
 const UROK=(()=>{
 const L=LESSON_A1,DIR='audio/'+L.id+'/',MARKS={};
 const NAMES={film:'Видео',drill:'Повторение',talk:'Разговор',listen:'Понимание на слух',quick:'Быстрые ответы',recall:'Второй круг',review:'Итог'};
 const title=([k,a])=>k=='film'?L.parts[a].replace(/^Часть (\d)\. /,'Видео $1. '):k=='talk'?`Разговор ${a+1}. ${L.talks[a].who}`:k=='drill'?`Повторение: ${L.phrases[a][0]}`:NAMES[k];
-const marks=async acc=>MARKS[acc]??=await fetch(DIR+acc+'.json?v=27').then(r=>r.json());
+const marks=async acc=>MARKS[acc]??=await fetch(DIR+acc+'.json?v=28').then(r=>r.json());
 let stop=[],tick=0;
 const end=()=>{stop.forEach(f=>f());stop=[]};
 
@@ -17,7 +17,7 @@ const lost=(en,said)=>{const s=words(said),m=[...new Set(words(en).filter(x=>x!=
 function run(X){
  const{S,app,$,esc,icon}=X,acc=()=>X.S.accent,st=X.S.les??={i:0,sec:0,bad:[],max:0};let hands=false,snd=null,video=null;
  st.i=Math.min(st.i,L.flow.length-1);
- // Время считаем, пока урок открыт на экране или звучит
+ // Время считаем, пока материал открыт на экране или звучит
  clearInterval(tick);tick=setInterval(()=>{if((!document.hidden||snd||video&&!video.paused)&&L.flow[st.i][0]!='review'){st.sec++;if(st.sec%5==0)X.save()}},1000);
  const go=i=>{end();X.hush();st.i=i;st.max=Math.max(st.max,i);X.save();draw();scrollTo(0,0)};
  const next=()=>go(st.i+1);
@@ -29,7 +29,7 @@ function run(X){
 
  function draw(){
   stop.push(mute);const[k,...a]=L.flow[st.i],n=L.flow.length;
-  app.innerHTML=`<section class="band les"><div class="in cols"><div><div class="prog" role="progressbar" aria-label="Ход урока" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${st.i+1}">${L.flow.map((_,i)=>`<i class="${i<st.i?'past':i==st.i?'on':''}"></i>`).join('')}</div><p class="dim small">Урок 1. Шаг ${st.i+1} из ${n}</p><h1 class="h">${title(L.flow[st.i])}</h1>${k=='review'?'':X.accChips()}<div id="step"></div></div><aside><details ${innerWidth>820?'open':''}><summary>Весь урок</summary><ol class="steps">${L.flow.map((f,i)=>`<li><button data-go="${i}" ${i==st.i?'aria-current="step"':''} class="${i<st.max?'past':''}">${title(f)}</button></li>`).join('')}</ol></details></aside></div></section>`;
+  app.innerHTML=`<section class="band les"><div class="in cols"><div><div class="prog" role="progressbar" aria-label="Ход материала" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${st.i+1}">${L.flow.map((_,i)=>`<i class="${i<st.i?'past':i==st.i?'on':''}"></i>`).join('')}</div><p class="dim small">Материал 1. Шаг ${st.i+1} из ${n}</p><h1 class="h">${title(L.flow[st.i])}</h1>${k=='review'?'':X.accChips()}<div id="step"></div></div><aside><details ${innerWidth>820?'open':''}><summary>Весь материал</summary><ol class="steps">${L.flow.map((f,i)=>`<li><button data-go="${i}" ${i==st.i?'aria-current="step"':''} class="${i<st.max?'past':''}">${title(f)}</button></li>`).join('')}</ol></details></aside></div></section>`;
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
   let change=V[k]($('#step'),...a);X.bindChips(()=>change?.());
  }
@@ -41,7 +41,7 @@ function run(X){
   const a=new Audio();a.preload='auto';X.hold(a);video=a;let M=null,film=null,raf=0,live=0,was=0,wait=-1,passed=new Set(),my=0,off=false;
   stop.push(()=>{off=true;video=null;a.pause();cancelAnimationFrame(raf)});
   const show=()=>{const t=wait>=0?Math.min(a.currentTime,M.scenes[wait].end-.1):a.currentTime;film?.(a.paused&&!t&&!a.ended?M.scenes[0].t+2.4:t,live);$('#sk').value=t;$('#tm').textContent='0:'+String(Math.floor(t)).padStart(2,'0')};
-  const load=async(at,go)=>{const me=++my,ac=acc(),m=(await marks(ac)).film[p];let u=DIR+`film-${p+1}-${ac}.mp3`;try{const r=await fetch(u);if(r.ok)u=URL.createObjectURL(await r.blob())}catch{}
+  const load=async(at,go)=>{const me=++my,ac=acc(),m=(await marks(ac)).film[p];let u=DIR+`film-${p+1}-${ac}.mp3?v=28`;try{const r=await fetch(u);if(r.ok)u=URL.createObjectURL(await r.blob())}catch{}
    if(off||me!=my)return;const rate=a.playbackRate;M=m;$('#sk').max=m.len;film=FILM_A1.mount($('#st'),p,m);a.src=u;a.defaultPlaybackRate=a.playbackRate=rate;
    if(at){const s=m.scenes[at.n];a.currentTime=Math.min(m.len-.1,s.t+Math.min(at.u,s.end-s.t))}show();if(go)a.play().catch(()=>{})};
   const turn=i=>{const s=M.scenes[i];wait=i;a.pause();const own=s.say.includes('…');
@@ -106,7 +106,7 @@ function run(X){
    const got=(t,v)=>{if(!alive())return;if(v)hands=true;const ok=re.test(X.norm(t));open();$('#fb').innerHTML=`Вы ответили: <b>${esc(t)}</b>. ${ok?(lost(ex,t)||'Подходит!'):`Можно так: <b lang="en">${ex}</b>`}`;if(ok&&!tries)good++;if(ok)later(on,1500);else tries++};
    const hear=()=>play(h).then(ok=>ok!=null&&alive()&&X.answer($('#an'),got,'Ответить',{short:1,auto:ok&&hands}));
    X.answer($('#an'),got,'Ответить',{short:1});$('#re').onclick=hear;$('#sk').onclick=()=>{tries++;open();$('#fb').innerHTML=`Можно ответить: <b lang="en">${ex}</b>`};hear()};
-  const done=()=>{el.innerHTML=`<div class="turn" style="margin-top:20px"><h2>С первого раза: ${good} из ${L.quick.length}</h2><p>${good>7?'Вы отвечаете уверенно.':'Этот шаг можно повторить в любой момент из списка урока.'}</p></div>`;foot(el)};
+  const done=()=>{el.innerHTML=`<div class="turn" style="margin-top:20px"><h2>С первого раза: ${good} из ${L.quick.length}</h2><p>${good>7?'Вы отвечаете уверенно.':'Этот шаг можно повторить в любой момент из списка.'}</p></div>`;foot(el)};
   stop.push(()=>cur=null);step();return()=>cur&&$('#re').click();
  },
 
@@ -123,10 +123,10 @@ function run(X){
  review(el){
   const S=X.S,er=(st.errs||[]).slice(0,6),first=!st.fin;S.done??={};S.done[L.id]=1;if(first){st.fin=1;S.err=[...(st.errs||[]),...(S.err||[])].slice(0,10)}L.phrases.forEach(p=>X.addPhrase(p[0],p[1]));X.setLevel0();X.save();
   const m=Math.max(1,Math.round(st.sec/60));
-  el.innerHTML=`<p class="lead" style="margin-top:12px">Теперь вы умеете ${L.goal}.</p><p class="dim">Вы занимались ${m} ${X.plural(m,'минуту','минуты','минут')}. ${L.phrases.length} ${X.plural(L.phrases.length,'фраза добавлена','фразы добавлены','фраз добавлено')} в повторение.</p>
+  el.innerHTML=`<p class="lead" style="margin-top:12px">Теперь у вас есть фразы, чтобы ${L.goal}.</p><p class="dim">Это заняло ${m} ${X.plural(m,'минуту','минуты','минут')}. ${L.phrases.length} ${X.plural(L.phrases.length,'фраза добавлена','фразы добавлены','фраз добавлено')} в повторение.</p>
   ${er.length?`<h2 style="margin-top:28px">Ошибки в разговорах</h2>${er.map(e=>`<div class="tip"><p><b lang="en">${esc(e.said)}</b></p><p>${e.why}</p><p class="dim">Можно сказать: <span lang="en">${e.right}</span></p></div>`).join('')}`:''}
   ${st.bad.length?`<h2 style="margin-top:28px">Эти фразы стоит повторить</h2><ul class="list">${st.bad.map((b,i)=>`<li class="plain"><div><h3 lang="en">${b.en}</h3><p class="dim small">${b.ru}</p></div><button data-p="${i}">${icon.play}Слушать</button></li>`).join('')}</ul>`:''}
-  <h2 style="margin-top:28px">Задание на неделю</h2><p>${L.task}</p><div class="row" style="margin-top:22px">${localStorage.getItem('vsluh-cab')?'<a class="btn main" href="/konspekt/urok-1/">Открыть конспект</a>':'<a class="btn main" href="/vhod/">Войти и открыть конспект</a>'}<a class="btn" href="#today">К плану на сегодня</a><button class="link" id="ag">Пройти урок заново</button></div>`;
+  <h2 style="margin-top:28px">Идея на неделю</h2><p>${L.task}</p><div class="row" style="margin-top:22px">${localStorage.getItem('vsluh-cab')?'<a class="btn main" href="/konspekt/1/">Открыть конспект</a>':'<a class="btn main" href="/vhod/">Войти и открыть конспект</a>'}<a class="btn" href="#today">К рекомендациям</a><button class="link" id="ag">Начать заново</button></div>`;
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>play(st.bad[b.dataset.p].en));
   $('#ag').onclick=()=>{Object.assign(st,{i:0,sec:0,bad:[],errs:[],max:0,fin:0});go(0)};
  }};

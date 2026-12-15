@@ -1,5 +1,5 @@
-// Мультфильм урока «Поздороваться и представиться». Кадр зависит от секунды озвучки t и отметок из audio/a1-01/*.json;
-// w — «живое» время: люди дышат и моргают, даже когда видео ждёт ответа ученика.
+// Мультфильм «Поздороваться и представиться». Кадр зависит от секунды озвучки t и отметок из audio/a1-01/*.json;
+// w — «живое» время: люди дышат и моргают, даже когда видео ждёт ответа.
 const FILM_A1={mount(el,part,marks){
  const C={sun:'#ffd23f',ink:'#1d1a14',red:'#d93a20',blue:'#2f6f9e',sky:'#a9d6f5',cream:'#fff5d6',green:'#11734a',wall:'#f2b632',wood:'#a8541f'};
  const g=(n,s)=>`<g data-n="${n}">${s}</g>`;
@@ -62,12 +62,10 @@ const FILM_A1={mount(el,part,marks){
  const PARTS=[
  {el:()=>bg('sch',C.sky,`<circle cx="215" cy="470" r="250" fill="${C.sun}"/>`)+room('rm')+bg('crm',C.cream,`<circle cx="180" cy="470" r="220" fill="${C.sun}"/>`)+bg('sky',C.sky)+bg('yel',C.sun)+bg('pnk','#ffd9c9')
    +g('nt1',note)+g('nt2',note)+tom('T')+alex('X')+anna('A')+person('H','host',C.green,'<path d="M-24 62l24 30 24-30z" fill="#fff"/>')
-   +g('logo',`<path d="M-160 70V-32q0-38 38-38h244q38 0 38 38v64q0 38-38 38z" fill="#fff"/>${txt('Вслух',30,86)}`)+tile('l1','Урок 1',50,C.red,'#fff')+tile('hr','Слушайте',44,'#fff')+tile('sp','Говорите вслух',44,C.ink,'#fff')
    +thought('th',cursor('cu'))+thought('th2','')+tile('hel','Hello!',76,C.sun)+tile('hi','Hi!',76,C.red,'#fff')+bub('you','Ваша очередь',0,C.sun)
    +dash('gap',400,225,170,130)+tile('ya','Я',84)+tile('an','Анна',84)+tile('i','I',84,C.ink,'#fff')+tile('ann','Anna',84,C.ink,'#fff')+tile('am','am',84,C.red,'#fff')+tile('m','’m',84,C.red,'#fff')+tile('qq','…',84)+g('emp',`<rect x="-150" y="-72" width="300" height="144" rx="32" fill="#fff"/>${cursor('cu2')}`)+mic('mic'),
-  wipe:[0,C.red,C.sun,C.red,C.ink,0,0,C.red],
+  wipe:[0,C.sun,C.red,C.ink,0,0,C.red],
   sc:[
-   u=>{on('sch');man('H',205,mix(420,235,out(k(u,0,.4))),1.15,{talk:u>.1&&u<8.1&&u%2.7<2.4,r:u<2.6?wave():null});const up=io(k(u,3,.5));pop('logo',540,mix(200,120,up),u,1.6,1e9,-8);pop('l1',540,248,u,3.3,6.2);pop('hr',540,244,u,6.35);pop('sp',540,334,u,7)},
    u=>{P('rm',mix(-60,0,io(k(u,0,3))),0);man('T',590,262,.8,{look:-1,talk:u%1.7<.7});const x=mix(860,455,out(k(u,1.9,1.6)));man('X',x,235+Math.abs(sin(W,8))*-7*(1-k(u,3.4,.2)),1,{look:-1,m:1});man('A',235,242,1,{m:u<3?-.3:.2,look:u>2?1:0,wide:u>2.4});P('nt1',640+sin(W,2)*12,96+sin(W,3)*10,.8);P('nt2',720+sin(W+1,2)*12,120+sin(W+2,3)*10,.65);pop('th',400,120,u,3.9,1e9,0,.8);blink('cu')},
    (u,e)=>{on('crm');man('A',185,262,1.15,{look:1,talk:(u>e(0)&&u<e(0)+.6)||(u>e(1)&&u<e(1)+.5),m:u>e(0)?1:0});const q=drop(k(u,e(0)-.25,.7)),s=io(k(u,e(1)-.9,.5));P('th2',530,200,1.5*(1-s*.001));P('hel',512,mix(-90,mix(172,100,s),q),mix(1,.5,s));pop('hi',512,196,u,e(1)-.1)},
    u=>{on('rm');const g=k(u,.5,.3);man('T',610,255,.95,{look:-1+g});man('X',190,255,.95,{look:1-g});man('A',400,235,1.1,{m:1});pop('you',400,96,u,.5);ring(400,372,u,.9)},
@@ -130,7 +128,7 @@ const FILM_A1={mount(el,part,marks){
    (u,e,r)=>{on('hot');const d=k(u,3.6,.1),b=io(k(u,4,.6));man('V',590,250,1.05,{look:-1,m:u>e(0)+.4&&u<3.4?-.2:1,wide:u>e(0)+.4&&u<3.4});man('T',mix(-140,210,out(k(u,.1,1))),262,1.05,{look:1,talk:u>e(0)&&u<e(0)+.6,m:u<4?1:.2,wide:u>3.6&&u<4.4});P('dsk',600,395);P('bell',500,380);pop('gn',385,130,u,e(0)-.1,3.7);pop('not',400,44,u,r(1)+.05,3.6);if(d){on('dark');P('moon',690,90,1.1);P('bln',210,mix(560,330,b));pop('zz',350,170+sin(W,2)*8,u,4.6)}},
    u=>{on('yel');const sh=io(k(u,2.5,.3));[0,1,2,3,4,5].forEach(i=>{const a=.15+i*.33,q=k(u,a,.75);if(q<1)P('q'+i,mix([150,640,260,560,180,620][i],400,io(q)),mix([60,70,120,130,70,60][i],330,q*q)-Math.sin(q*Math.PI)*40,mix(1,.35,q*q),(i%2?1:-1)*20*q,back(k(u,a-.15,.2)))});const b=1+.05*Math.sin(k(u,2.7,.35)*Math.PI);P('bag',400,270,b);P('lid',400,mix(236,254,sh),b,mix(-12,0,sh));pop('lk',400,262,u,2.75);}]}];
  const D=PARTS[part];
- el.innerHTML=`<svg viewBox="0 0 800 450" role="img" aria-label="Мультфильм урока" style="font-family:Onest,system-ui,sans-serif"><g data-n="top">${D.el()}</g><path data-n="wipe" d="M-620-20h1080l160 490H-460z"/></svg>`;
+ el.innerHTML=`<svg viewBox="0 0 800 450" role="img" aria-label="Мультфильм" style="font-family:Onest,system-ui,sans-serif"><g data-n="top">${D.el()}</g><path data-n="wipe" d="M-620-20h1080l160 490H-460z"/></svg>`;
  el.querySelectorAll('[data-n]').forEach(x=>N[x.dataset.n]=x);
  const top=[...N.top.children].filter(x=>x.dataset.n);
  return(t,w=t)=>{W=w;const M=marks.scenes;let i=M.findLastIndex(s=>s.t-.28<=t);if(i<0)i=0;const m=M[i],u=Math.max(0,t-m.t);

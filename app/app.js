@@ -56,10 +56,10 @@ const plural=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20
 let smp=null;const quiet=()=>{smp?.pause();smp=null};
 const accChips=()=>`<div class="chips" style="margin-top:14px;align-items:center" role="group" aria-labelledby="al"><span id="al">Произношение</span>${Object.entries(ACC).map(([k,v])=>`<button data-ac="${k}" aria-pressed="${S.accent===k}">${v.n}</button>`).join('')}</div>`;
 const bindChips=f=>app.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{if(S.accent===b.dataset.ac)return;S.accent=b.dataset.ac;save();app.querySelectorAll('[data-ac]').forEach(x=>x.setAttribute('aria-pressed',x===b));f?.()});
-// Короткий пример выбранного произношения, когда урок стоит на паузе
+// Короткий пример выбранного произношения, когда видео стоит на паузе
 const sample=()=>{quiet();smp=new Audio(ACC[S.accent].s+'?v=14');smp.play().catch(()=>{})};
 
-/* ---- разговор по сценарию: общий для раздела «Разговоры» и для урока ---- */
+/* ---- разговор по сценарию: общий для раздела «Разговоры» и для материала ---- */
 function dialog(T,{easy,say,after}){
  const log=[],o={};let i=0,fails=0;
  const add=(c,t,ru)=>{const raw=t;if(c=='b'){o.last=t;t=local(t)}const d=document.createElement('div');d.className='msg '+c;d.innerHTML=`<p lang="en">${esc(t)}</p>`+(c=='b'?`${ru&&easy?`<p>${ru}</p>`:''}<button class="re">Повторить</button>${ru&&!easy?'<button class="tr">Перевод</button>':''}`:'');$('#ms').append(d);if(c=='b'){d.querySelector('.re').onclick=()=>say(local(raw));const q=d.querySelector('.tr');if(q)q.onclick=()=>{q.outerHTML=`<span class="small">${ru}</span>`};say(t)}};
@@ -78,11 +78,11 @@ function dialog(T,{easy,say,after}){
 const V={
 start(){
  const sel=new Set();
- app.innerHTML=`<section class="band sun" style="flex:1;display:grid;align-items:center"><div class="in hero"><div class="stack"><h1>Английский, на котором вы заговорите</h1><p>Короткие видеоуроки объясняют на русском. Сразу после урока вы пробуете фразу вслух в разговоре.</p>
+ app.innerHTML=`<section class="band sun" style="flex:1;display:grid;align-items:center"><div class="in hero"><div class="stack"><h1>Английский, на котором вы заговорите</h1><p>Короткие видео на русском показывают фразы, а в разговоре вы пробуете их вслух.</p>
  <div><label for="nm">Как вас зовут</label><input id="nm" maxlength="30" autocomplete="given-name"></div>
  <div><label id="gl">Для чего вам английский</label><div class="chips" role="group" aria-labelledby="gl">${Object.entries(GOALS).map(([k,v])=>`<button type="button" data-g="${k}" aria-pressed="false">${v}</button>`).join('')}</div></div>
  <div><label for="own">Своя цель</label><input id="own" maxlength="80" placeholder="Например, сдать IELTS"></div>
- <div class="row"><button class="main" id="go">Узнать свой уровень</button><button id="zero">Начать с нуля</button><button class="link" id="skip">Посмотреть без теста</button></div></div>
+ <div class="row"><button class="main" id="go">Подобрать материалы</button><button id="zero">Начать с нуля</button><button class="link" id="skip">Посмотреть без теста</button></div></div>
  <div class="stage">${CAFE}<div class="bub me good">Could I have a coffee, please?<small>Можно мне кофе?</small></div></div></div></section>`;
  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g;sel.has(k)?sel.delete(k):sel.add(k);b.setAttribute('aria-pressed',sel.has(k))});
  const take=()=>{S={...S,name:$('#nm').value.trim()||S.name||'',goals:[...sel],own:$('#own').value.trim(),ph:S.ph||[],done:S.done||{}}};
@@ -117,24 +117,24 @@ test(){
 },
 result(){
  if(!S.lv)return go('start');const a=Object.entries(S.lv).filter(x=>x[1]!=null).sort((x,y)=>x[1]-y[1]),low=a[0],even=a[0][1]==a.at(-1)[1],nc=nextCourse({...S,demo:0});
- app.innerHTML=`<section class="band sun" style="flex:1"><div class="in hero"><div class="stack"><h1>Ваш уровень сейчас: ${LV[S.level]}</h1><p>${even?'Навыки развиты ровно, поэтому программа пойдёт по всем сразу.':`Слабее всего ${SK[low[0]].toLowerCase()}. Этому навыку стоит уделить больше времени.`}</p><p>${S.level<=2?'В разговорах будет подсказка и перевод реплик.':'В разговорах подсказки скрыты, их можно открыть кнопкой.'}</p><p class="dim small">Это быстрая прикидка, не больше 16 заданий, а не экзамен.${S.typed?' Часть устных ответов вы написали, поэтому говорение оценено приблизительно.':''}</p><p><b>Ваш следующий шаг: ${nc.t}.</b> ${nc.d}</p><div class="row"><a class="btn main" href="${nc.href}">Посмотреть программу</a><a class="btn" href="#today">Перейти к урокам</a></div></div><div>${bars()}</div></div></section>`;
+ app.innerHTML=`<section class="band sun" style="flex:1"><div class="in hero"><div class="stack"><h1>Ваш уровень для подборки: ${LV[S.level]}</h1><p>${even?'Навыки развиты ровно, поэтому подойдут материалы на всё сразу.':`Слабее всего ${SK[low[0]].toLowerCase()}. Этому навыку стоит уделить больше времени.`}</p><p>${S.level<=2?'В разговорах будет подсказка и перевод реплик.':'В разговорах подсказки скрыты, их можно открыть кнопкой.'}</p><p class="dim small">Это быстрая прикидка, не больше 16 заданий, а не экзамен.${S.typed?' Часть устных ответов вы написали, поэтому говорение оценено приблизительно.':''}</p><p><b>Рекомендуем: ${nc.t}.</b> ${nc.d}</p><div class="row"><a class="btn main" href="${nc.href}">Посмотреть подборку</a><a class="btn" href="#today">К материалам</a></div></div><div>${bars()}</div></div></section>`;
 },
 today(){
  const g=goalKey(),d=S.done||{},dn=due().length,zero=S.level===0,steps=[
-  ...zero?[['Урок 1: поздороваться и представиться','Около 20 минут: видео, повторение и три разговора','#urok',d['a1-01'],S.les?.i?'Продолжить':'Начать',icon.play]]:[
+  ...zero?[['Поздороваться и представиться','Около 20 минут: видео, повторение и три разговора','#urok',d['a1-01'],S.les?.i?'Продолжить':'Начать',icon.play]]:[
  
   ['Видео: вежливые просьбы','40 секунд, объяснение на русском','#video',d.video,'Смотреть',icon.play],
   ['Разговор: '+TALKS[g].t.toLowerCase(),TALKS[g].d,'#talk-'+g,d[g],'Говорить',icon.mic]],
-  ['Повторение фраз',dn?`${dn} ${plural(dn,'фраза ждёт','фразы ждут','фраз ждут')}`:S.ph?.length?'На сегодня всё повторено':'Фразы появятся после урока и разговора','#phrases',S.ph?.length&&!dn,'Повторить',icon.book]],nx=steps.find(s=>!s[3]);
- app.innerHTML=`<section class="band sun"><div class="in hero"><div class="stack"><h1>${S.name?esc(S.name)+', сегодня':'Сегодня'} ${zero?'учимся знакомиться':'учимся просить вежливо'}</h1><p>${zero?'Поздороваться, назвать себя, спросить имя и ответить, как дела.':'Почему «Give me a coffee» звучит как приказ и что сказать вместо этого.'}</p>${nx?`<a class="btn main" href="${nx[2]}">${nx[5]}${nx[4]}</a>`:'<p><b>План на сегодня выполнен.</b></p>'}</div><a href="#${zero?'urok':'video'}" aria-label="Открыть урок" class="stage"${zero?' id="pic"':''}>${zero?'':CAFE+'<div class="bub me good">Could I have…?</div>'}</a></div></section>
- <section class="band"><div class="in cols"><div><h2>План на сегодня</h2><ul class="list">${steps.map(s=>`<li><span class="dot ${s[3]?'done':''}">${s[3]?icon.ok:s[5]}</span><div><h3>${s[0]}</h3><p class="dim small">${s[1]}</p></div><a class="btn" href="${s[2]}">${s[3]?'Ещё раз':s[4]}</a></li>`).join('')}</ul></div>
+  ['Повторение фраз',dn?`${dn} ${plural(dn,'фраза ждёт','фразы ждут','фраз ждут')}`:S.ph?.length?'На сегодня всё повторено':'Фразы появятся после видео и разговора','#phrases',S.ph?.length&&!dn,'Повторить',icon.book]],nx=steps.find(s=>!s[3]);
+ app.innerHTML=`<section class="band sun"><div class="in hero"><div class="stack"><h1>${S.name?esc(S.name)+', сегодня':'Сегодня'} ${zero?'фразы для знакомства':'вежливые просьбы'}</h1><p>${zero?'Поздороваться, назвать себя, спросить имя и ответить, как дела.':'Почему «Give me a coffee» звучит как приказ и что сказать вместо этого.'}</p>${nx?`<a class="btn main" href="${nx[2]}">${nx[5]}${nx[4]}</a>`:'<p><b>На сегодня всё открыто.</b></p>'}</div><a href="#${zero?'urok':'video'}" aria-label="Открыть материал" class="stage"${zero?' id="pic"':''}>${zero?'':CAFE+'<div class="bub me good">Could I have…?</div>'}</a></div></section>
+ <section class="band"><div class="in cols"><div><h2>Рекомендации на сегодня</h2><ul class="list">${steps.map(s=>`<li><span class="dot ${s[3]?'done':''}">${s[3]?icon.ok:s[5]}</span><div><h3>${s[0]}</h3><p class="dim small">${s[1]}</p></div><a class="btn" href="${s[2]}">${s[3]?'Ещё раз':s[4]}</a></li>`).join('')}</ul></div>
  <div><h2>Уровень ${LV[S.level]}</h2>${S.demo?'<p class="dim small" style="margin-top:8px">Пример: вы ещё не проходили тест.</p>':''}${bars()}<div class="row" style="margin-top:16px;gap:24px"><a class="btn" href="#test">${S.demo?'Пройти тест':'Пройти заново'}</a><button class="link" id="new">Новый пользователь</button></div><p id="nq"></p></div></div></section>`;
  if(zero)UROK.poster($('#pic'));
- $('#new').onclick=()=>{$('#nq').innerHTML=`<span class="small">${window.SRV&&SYNC.signed()?'Прогресс и фразы в вашем аккаунте сотрутся.':'Профиль и фразы на этом устройстве сотрутся.'}</span> <button id="ny">Стереть и начать</button>`;$('#ny').onclick=()=>{S={};save();go('start')}};
+ $('#new').onclick=()=>{$('#nq').innerHTML=`<span class="small">${window.SRV&&SYNC.signed()?'История и фразы в вашем аккаунте сотрутся.':'Профиль и фразы на этом устройстве сотрутся.'}</span> <button id="ny">Стереть и начать</button>`;$('#ny').onclick=()=>{S={};save();go('start')}};
 },
 video(){
- app.innerHTML=`<section class="band"><div class="in cols"><div><h2>Как попросить вежливо</h2>${accChips()}<div class="stage" id="st" style="margin-top:16px"></div><div class="ctl"><button class="main" id="pp" aria-label="Играть">${icon.play}</button><input type="range" id="sk" min="0" max="42" step="0.1" value="0" aria-label="Перемотка"><span id="tm" class="small">0:00</span><button id="sp" aria-label="Скорость">1×</button></div><div id="tu"></div></div>
- <div><h2>Другие уроки</h2><ul class="list"><li class="plain"><div><h3>Поздороваться и представиться</h3><p class="dim small">С нуля, около 20 минут</p></div><a class="btn" href="#urok">Открыть</a></li>${SOON.map(s=>`<li class="plain"><div><h3>${s[0]}</h3><p class="dim small">${s[1]}</p></div><span class="dim small">В планах</span></li>`).join('')}</ul></div></div></section>`;
+ app.innerHTML=`<section class="band"><div class="in cols"><div><h2>Как попросить вежливо</h2>${accChips()}<div class="stage" id="st" style="margin-top:16px"></div><div class="ctl"><button class="main" id="pp" aria-label="Играть">${icon.play}</button><input type="range" id="sk" min="0" max="41" step="0.1" value="0" aria-label="Перемотка"><span id="tm" class="small">0:00</span><button id="sp" aria-label="Скорость">1×</button></div><div id="tu"></div></div>
+ <div><h2>Другие материалы</h2><ul class="list"><li class="plain"><div><h3>Поздороваться и представиться</h3><p class="dim small">С нуля, около 20 минут</p></div><a class="btn" href="#urok">Открыть</a></li>${SOON.map(s=>`<li class="plain"><div><h3>${s[0]}</h3><p class="dim small">${s[1]}</p></div><span class="dim small">В планах</span></li>`).join('')}</ul></div></div></section>`;
  const a=audio=new Audio();let asked=false,raf=0;
  // blob нужен, чтобы перемотка работала на любом сервере
  let vo=S.accent;const F=()=>warp(vo,a.currentTime);
@@ -142,14 +142,14 @@ video(){
  const load=async(at=0,play)=>{const v=ACC[vo],my=vo;a.pause();$('#sk').max=v.len;let u=v.f;try{const r=await fetch(v.f,{cache:'no-cache'});if(r.ok)u=URL.createObjectURL(await r.blob())}catch{}
   if(audio!==a||my!==vo)return;const rate=a.playbackRate;a.src=u;a.defaultPlaybackRate=a.playbackRate=rate;if(at)a.currentTime=warp(vo,at,1);if(play)a.play().catch(()=>{})};
  let film=FILM.mount($('#st'),vo);
- const show=t=>{film(t?warp(vo,t):a.paused?8.2:0);$('#sk').value=t;$('#tm').textContent='0:'+String(Math.floor(t)).padStart(2,'0');};
+ const show=t=>{film(t?warp(vo,t):a.paused?5.58:0);$('#sk').value=t;$('#tm').textContent='0:'+String(Math.floor(t)).padStart(2,'0');};
  const turn=()=>{asked=true;a.pause();$('#tu').innerHTML='<div class="turn stack"><h3>Ваша очередь: попросите стакан воды</h3><p id="fb" aria-live="polite"></p><div id="ta2"></div><button id="ct">Дальше</button></div>';
   answer($('#ta2'),t=>{const x=norm(t),w=/\bwater\b/.test(x),p=/\b(could|can|may) i (have|get)\b/.test(x);$('#fb').innerHTML=`<b>«${esc(t)}»</b><br>`+(w&&p?'Отлично, прозвучало вежливо.':w?'Смысл понятен. Попробуйте начать с Could I have…':'Не услышал слово water. Попробуйте: Could I have a glass of water?')});
-  $('#ct').onclick=()=>{hush();$('#tu').innerHTML='';a.currentTime=warp(vo,35.97,1);a.play()}};
- const tick=()=>{if(audio!==a)return;show(a.currentTime);if(!asked&&F()>=TURN&&F()<36.6)turn();if(!a.paused)raf=requestAnimationFrame(tick)};
- a.ontimeupdate=()=>{if(audio===a){show(a.currentTime);if(!asked&&!a.paused&&F()>=TURN&&F()<36.6)turn()}};
+  $('#ct').onclick=()=>{hush();$('#tu').innerHTML='';a.currentTime=warp(vo,33.35,1);a.play()}};
+ const tick=()=>{if(audio!==a)return;show(a.currentTime);if(!asked&&F()>=TURN&&F()<33.98)turn();if(!a.paused)raf=requestAnimationFrame(tick)};
+ a.ontimeupdate=()=>{if(audio===a){show(a.currentTime);if(!asked&&!a.paused&&F()>=TURN&&F()<33.98)turn()}};
  a.onplay=()=>{$('#pp').innerHTML=icon.pause;$('#pp').ariaLabel='Пауза';tick()};a.onpause=()=>{if(audio===a){$('#pp').innerHTML=icon.play;$('#pp').ariaLabel='Играть'}};
- a.onended=()=>{S.done??={};S.done.video=1;addPhrase(`Could I have ${ACC[vo].bill}, please?`,'Можно счёт?');addPhrase('Could I have a glass of water, please?','Можно стакан воды?');save();$('#tu').innerHTML=`<div class="turn stack"><h3>Урок пройден, две фразы добавлены в повторение</h3><a class="btn main" href="#talk-travel">${icon.mic}Поговорить с бариста</a></div>`};
+ a.onended=()=>{S.done??={};S.done.video=1;addPhrase(`Could I have ${ACC[vo].bill}, please?`,'Можно счёт?');addPhrase('Could I have a glass of water, please?','Можно стакан воды?');save();$('#tu').innerHTML=`<div class="turn stack"><h3>Готово, две фразы добавлены в повторение</h3><a class="btn main" href="#talk-travel">${icon.mic}Поговорить с бариста</a></div>`};
  $('#pp').onclick=()=>{if(a.paused){hush();quiet();if(a.ended)asked=false;$('#tu').innerHTML='';a.play().catch(()=>$('#tu').innerHTML='<p class="note" style="margin-top:12px">Не удалось включить звук. Обновите страницу.</p>')}else a.pause()};
  $('#sk').oninput=e=>{a.currentTime=+e.target.value;if(F()<TURN)asked=false;show(+e.target.value)};
  $('#sp').onclick=e=>{a.playbackRate=a.playbackRate==1?.75:a.playbackRate==.75?1.25:1;e.target.textContent=String(a.playbackRate).replace('.',',')+'×'};
@@ -167,7 +167,7 @@ talk(k){
 },
 phrases(){
  const q=due(),all=S.ph||[];
- if(!q.length){app.innerHTML=`<section class="band sun"><div class="in stack"><h1>${all.length?'На сегодня всё повторено':'Здесь будут ваши фразы'}</h1><p>${all.length?'Фразы вернутся, когда их пора будет вспомнить.':'Посмотрите урок или проведите разговор, и фразы оттуда попадут в повторение.'}</p><a class="btn main" href="${all.length?'#talk':'#video'}">${all.length?'К разговорам':'Смотреть урок'}</a></div></section>${all.length?`<section class="band"><div class="in"><ul class="list" style="margin:0">${all.map(p=>`<li class="plain"><div><h3 lang="en">${p.en}</h3><p class="dim small">${p.ru}</p></div><span class="dim small">${new Date(p.due).toLocaleDateString('ru',{day:'numeric',month:'long'})}</span></li>`).join('')}</ul></div></section>`:''}`;return}
+ if(!q.length){app.innerHTML=`<section class="band sun"><div class="in stack"><h1>${all.length?'На сегодня всё повторено':'Здесь будут ваши фразы'}</h1><p>${all.length?'Фразы вернутся, когда их пора будет вспомнить.':'Посмотрите видео или проведите разговор, и фразы оттуда попадут в повторение.'}</p><a class="btn main" href="${all.length?'#talk':'#video'}">${all.length?'К разговорам':'Смотреть видео'}</a></div></section>${all.length?`<section class="band"><div class="in"><ul class="list" style="margin:0">${all.map(p=>`<li class="plain"><div><h3 lang="en">${p.en}</h3><p class="dim small">${p.ru}</p></div><span class="dim small">${new Date(p.due).toLocaleDateString('ru',{day:'numeric',month:'long'})}</span></li>`).join('')}</ul></div></section>`:''}`;return}
  const p=q[0];
  app.innerHTML=`<section class="band"><div class="chat stack"><p class="dim">Осталось: ${q.length}</p><div class="card"><h2>${p.ru}</h2><p id="en" class="big" lang="en"></p></div><div id="ac"></div></div></section>`;
  const open=(t)=>{$('#en').textContent=p.en;speak(p.en);const same=t&&norm(t)===norm(p.en);$('#ac').innerHTML=`${t?`<p>${same?'Точно совпало.':`Вы сказали: «${esc(t)}»`}</p>`:''}<div class="row" style="margin-top:14px"><button class="main" id="y">Помню</button><button id="nn">Повторить ещё</button></div>`;
@@ -183,9 +183,9 @@ function route(){
  hush();quiet();UROK.stop?.();if(audio){const a=audio;audio=null;a.pause()}
  let [r,arg]=(location.hash.slice(1)||'today').split('-');if(!V[r])r='today';if(S.level==null&&!['test','video','talk','urok'].includes(r))r='start';
  const full=['start','test','result'].includes(r);document.body.classList.toggle('nav',!full);
- $('#nav').innerHTML=full?'':[['today','Сегодня'],[S.level===0||r=='urok'?'urok':'video','Уроки'],['talk','Разговоры'],['phrases','Фразы']].map(x=>`<a href="#${x[0]}" ${x[0]==r?'aria-current="page"':''}>${x[1]}</a>`).join('');
- // Когда есть аккаунты, гостю открыты тест и пробные уроки, остальное — после регистрации
- if(r=='talk'&&window.SRV?.url&&!SYNC.signed())app.innerHTML='<section class="band sun"><div class="in stack"><h1>Разговоры открываются после регистрации</h1><p>Она бесплатная и занимает минуту. Пройденные уроки сохранятся.</p><p class="row"><a class="btn main" href="/vhod/?novyy">Зарегистрироваться</a><a class="btn" href="/vhod/">Войти</a></p></div></section>';else V[r](arg);
+ $('#nav').innerHTML=full?'':[['today','Сегодня'],[S.level===0||r=='urok'?'urok':'video','Материалы'],['talk','Разговоры'],['phrases','Фразы']].map(x=>`<a href="#${x[0]}" ${x[0]==r?'aria-current="page"':''}>${x[1]}</a>`).join('');
+ // Когда есть аккаунты, гостю открыты тест и два материала, остальное — после регистрации
+ if(r=='talk'&&window.SRV?.url&&!SYNC.signed())app.innerHTML='<section class="band sun"><div class="in stack"><h1>Разговоры открываются после регистрации</h1><p>Она бесплатная и занимает минуту. Ваша история сохранится.</p><p class="row"><a class="btn main" href="/vhod/?novyy">Зарегистрироваться</a><a class="btn" href="/vhod/">Войти</a></p></div></section>';else V[r](arg);
  scrollTo(0,0);
 }
 addEventListener('hashchange',route);route();

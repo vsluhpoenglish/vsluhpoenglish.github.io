@@ -2,26 +2,26 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del=k=>{try{localStorage.removeItem(k)}catch{}};
-// Цели аналитики: lead, login, support. Уходят, только если счётчик подключён и ученик согласился
+// Цели аналитики: lead, login, support. Уходят, только если счётчик подключён и человек согласился
 const goal=n=>{const id=window.METRIKA_ID;if(id&&window.ym&&get('vsluh-cookies')?.analytics)window.ym(id,'reachGoal',n)};
 
 $('#menu').onclick=()=>{const o=$('.top').classList.toggle('open');$('#menu').setAttribute('aria-expanded',o);$('#menu').textContent=o?'Закрыть':'Меню'};
 const inside=!!get('vsluh-cab')&&(!window.SRV||!!get('vsluh-acc'));if(inside){const l=$('.acts a[href="/vhod/"]');l.href='/kabinet/';l.textContent='Кабинет'}$$('[data-in]').forEach(e=>e.hidden=!inside);$$('[data-out]').forEach(e=>e.hidden=inside);
 
-/* фрагмент урока на главной */
+/* фрагмент материала на главной */
 if($('#film')&&typeof FILM!=='undefined'){
  const draw=FILM.mount($('#film'),'gb'),b=$('#fp'),bar=$('#fb');let a=null;
- draw(12.6);
+ draw(9.98);
  const stop=t=>{b.textContent=t};
  const tick=()=>{if(!a||a.paused)return;draw(warp('gb',a.currentTime));bar.value=a.currentTime;requestAnimationFrame(tick)};
  b.onclick=()=>{
-  if(!a){a=new Audio('/app/audio/lesson-1-gb.mp3');a.onplay=()=>{stop('Пауза');tick()};a.onpause=()=>stop('Продолжить');a.ontimeupdate=()=>{draw(warp('gb',a.currentTime));bar.value=a.currentTime;if(a.currentTime>33.6&&!a.paused){a.onpause=a.ontimeupdate=null;a.pause();a=null;draw(33.8);b.textContent='Посмотреть ещё раз'}}}
+  if(!a){a=new Audio('/app/audio/lesson-1-gb.mp3');a.onplay=()=>{stop('Пауза');tick()};a.onpause=()=>stop('Продолжить');a.ontimeupdate=()=>{draw(warp('gb',a.currentTime));bar.value=a.currentTime;if(a.currentTime>30.98&&!a.paused){a.onpause=a.ontimeupdate=null;a.pause();a=null;draw(31.18);b.textContent='Посмотреть ещё раз'}}}
   a.paused?a.play().catch(()=>stop('Не удалось включить звук')):a.pause()};
- bar.max=33.6;
+ bar.max=30.98;
 }
 
 /* фильтры */
-if($('#filt')){const f=()=>{const l=$('#f-lv').value,g=$('#f-g').value;let n=0;$$('#cards .crs').forEach(c=>{const base=c.dataset.g=='osnova',ok=(!l||c.dataset.lv==l)&&(!g||c.dataset.g==g||(base&&(l=='0'||l=='A1')));c.hidden=!ok;n+=ok});$$('#cards .route').forEach(r=>r.hidden=!r.querySelector('.crs:not([hidden])'));$('#celi').hidden=!$$('#cards .crs').some(c=>!c.hidden&&c.dataset.g!='osnova');$('#cards').classList.toggle('flt',!!l);$('#cnt').textContent=n?`Курсов: ${n}`:g=='osnova'?'Основа у вас уже есть. Выберите курс под цель.':g=='ekzameny'?'Экзамены начинаются с B1. Сначала возьмите курс для уровня A2 под другую цель.':'Для вашего уровня в этом маршруте курса нет. Выберите другую цель.'};$('#filt').onchange=f;f()}
+if($('#filt')){const f=()=>{const l=$('#f-lv').value,g=$('#f-g').value;let n=0;$$('#cards .crs').forEach(c=>{const base=c.dataset.g=='osnova',ok=(!l||c.dataset.lv==l)&&(!g||c.dataset.g==g||(base&&(l=='0'||l=='A1')));c.hidden=!ok;n+=ok});$$('#cards .route').forEach(r=>r.hidden=!r.querySelector('.crs:not([hidden])'));$('#celi').hidden=!$$('#cards .crs').some(c=>!c.hidden&&c.dataset.g!='osnova');$('#cards').classList.toggle('flt',!!l);$('#cnt').textContent=n?`Подборок: ${n}`:g=='osnova'?'Основа у вас уже есть. Выберите подборку под цель.':g=='ekzameny'?'Экзамены начинаются с B1. Сначала откройте подборку для уровня A2 под другую цель.':'Для вашего уровня под эту цель подборки нет. Выберите другую.'};$('#filt').onchange=f;f()}
 
 /* формы: пока нет сервера, данные никуда не уходят и не сохраняются */
 $$('form[data-next]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const bad=[...f.elements].filter(x=>x.willValidate&&(!x.checkValidity()||(x.type!='checkbox'&&x.required&&!x.value.trim())));[...f.elements].forEach(x=>x.removeAttribute('aria-invalid'));bad.forEach(x=>x.setAttribute('aria-invalid','true'));

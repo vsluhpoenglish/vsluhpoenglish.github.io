@@ -1,4 +1,4 @@
-// Аккаунт ученика: прогресс живёт в localStorage, как и раньше, а этот файл держит его копию на сервере.
+// Аккаунт пользователя: история живёт в localStorage, как и раньше, а этот файл держит его копию на сервере.
 // window.SRV={url,key} — база в Supabase (supabase/schema.sql), window.SRV={dev} — свой сервер (server/), пусто — без аккаунтов.
 window.SYNC=(()=>{
 const A='vsluh-acc',K=/^vsluh-(v1|k[\w-]{1,40})$/,P=Storage.prototype,put=P.setItem,rm=P.removeItem,L=(()=>{try{return localStorage}catch{return null}})();
@@ -10,10 +10,10 @@ const say=s=>{me.state=s;subs.forEach(f=>f(s))};
 
 /* ---- Supabase ---- */
 const NET={status:0,error:'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.'};
-const SAY={invalid_credentials:'Почта или пароль не подошли.',user_already_exists:'Такая почта уже зарегистрирована. Войдите с паролем.',email_exists:'Такая почта уже зарегистрирована. Войдите с паролем.',email_not_confirmed:'Сначала подтвердите почту: откройте ссылку из письма.',weak_password:'Пароль слишком простой. Придумайте посложнее, от 8 символов.',same_password:'Это ваш прежний пароль. Придумайте другой.',over_request_rate_limit:'Слишком много попыток. Подождите немного и попробуйте снова.',over_email_send_rate_limit:'Письма уходят слишком часто. Попробуйте через час.',signup_disabled:'Регистрация сейчас закрыта.',email_address_invalid:'Проверьте адрес почты.',validation_failed:'Проверьте адрес почты.',bad_data:'Неверные данные.',is_owner:'Владельцу доступ закрыть нельзя.',not_owner:'Эта страница только для владельца школы.'};
+const SAY={invalid_credentials:'Почта или пароль не подошли.',user_already_exists:'Такая почта уже зарегистрирована. Войдите с паролем.',email_exists:'Такая почта уже зарегистрирована. Войдите с паролем.',email_not_confirmed:'Сначала подтвердите почту: откройте ссылку из письма.',weak_password:'Пароль слишком простой. Придумайте посложнее, от 8 символов.',same_password:'Это ваш прежний пароль. Придумайте другой.',over_request_rate_limit:'Слишком много попыток. Подождите немного и попробуйте снова.',over_email_send_rate_limit:'Письма уходят слишком часто. Попробуйте через час.',signup_disabled:'Регистрация сейчас закрыта.',email_address_invalid:'Проверьте адрес почты.',validation_failed:'Проверьте адрес почты.',bad_data:'Неверные данные.',is_owner:'Владельцу доступ закрыть нельзя.',not_owner:'Эта страница только для владельца сервиса.'};
 let cl=null;
 const client=()=>cl??=new Promise((yes,no)=>{if(window.supabase)return yes();const s=document.createElement('script');s.src='/vendor/supabase.js';s.onload=yes;s.onerror=()=>{cl=null;s.remove();no(NET)};document.head.append(s)}).then(()=>supabase.createClient(SRV.url,SRV.key,{auth:{storageKey:'vsluh-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
-const trouble=(e,status)=>{const m=String(e.message||'');if(e.status>=500||status>=500)return{status:e.status||status,code:e.code,error:'Связь есть, но сервис школы сейчас не справился. Попробуйте чуть позже или напишите нам.'};if(e.name=='AuthRetryableFetchError'||(!status&&!e.status&&/fetch|network|load failed|abort/i.test(m)))return NET;
+const trouble=(e,status)=>{const m=String(e.message||'');if(e.status>=500||status>=500)return{status:e.status||status,code:e.code,error:'Связь есть, но сервис сейчас не справился. Попробуйте чуть позже или напишите нам.'};if(e.name=='AuthRetryableFetchError'||(!status&&!e.status&&/fetch|network|load failed|abort/i.test(m)))return NET;
  const st=e.status||status||400;return{status:e.code=='PGRST301'||e.code=='PGRST303'||st==401&&e.code!='42501'?401:st,code:e.code,error:SAY[e.code]||SAY[m]||'Не получилось. Попробуйте ещё раз.'}};
 const within=(p,ms=10000)=>Promise.race([p,new Promise((_,no)=>setTimeout(no,ms,NET))]);
 const auth=async(f,ms)=>{const c=await within(client(),ms),r=await within(f(c.auth),ms);if(r.error)throw trouble(r.error);return r.data};
@@ -29,7 +29,7 @@ async function api(method,path,body,o={}){
  let r;try{r=await fetch('/api/'+path,{method,credentials:'same-origin',headers:method=='GET'?{}:{'Content-Type':'application/json'},body:method=='GET'?undefined:JSON.stringify(body||{}),signal:o.keepalive?undefined:AbortSignal.timeout(o.ms||10000),keepalive:!!o.keepalive})}catch{throw{status:0,error:'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.'}}
  const j=await r.json().catch(()=>({}));if(!r.ok)throw{error:'Не получилось. Попробуйте ещё раз.',...j,status:r.status};return j}
 
-/* ---- сложение двух копий: пройденные уроки и фразы не теряются, в остальном главнее b ---- */
+/* ---- сложение двух копий: просмотренные материалы и фразы не теряются, в остальном главнее b ---- */
 const full=o=>Object.fromEntries(Object.entries(o||{}).filter(([,v])=>v!=null&&v!==''));
 function mergeV1(a,b){
  a={...a};b={...b};for(const[x,y]of[[a,b],[b,a]])if(x.demo&&!y.demo&&y.level!=null)for(const k of['demo','level','lv'])delete x[k];
@@ -76,7 +76,7 @@ const ready=(async()=>{
 
 const wipe=()=>{for(const k of Object.keys(L))if(/^vsluh-(v1|cab|seen|acc|auth|k)/.test(k))rm.call(L,k);acc=null;base=null;rev=0;clearTimeout(timer)};
 return Object.assign(me,{ready,api,flush,rpc,
- async signup({email,password,name,fam}){const d=await auth(a=>a.signUp({email,password,options:{data:{name,fam,agree:true,agree_v:'2026-12-15'},emailRedirectTo:location.origin+location.pathname}}));if(!d.session){if(d.user&&!d.user.identities?.length)throw{status:400,error:SAY.user_already_exists};return false}return true},
+ async signup({email,password,name,fam}){const d=await auth(a=>a.signUp({email,password,options:{data:{name,fam,agree:true,agree_v:'2026-12-15.2'},emailRedirectTo:location.origin+location.pathname}}));if(!d.session){if(d.user&&!d.user.identities?.length)throw{status:400,error:SAY.user_already_exists};return false}return true},
  signin:(email,password)=>auth(a=>a.signInWithPassword({email,password})),
  again:email=>auth(a=>a.resend({type:'signup',email,options:{emailRedirectTo:location.origin+location.pathname}})),
  forgot:email=>auth(a=>a.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'?parol'})),

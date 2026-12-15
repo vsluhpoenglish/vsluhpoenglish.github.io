@@ -36,7 +36,7 @@ function mergeV1(a,b){
  const r={...a,...full(b)},at={...a.at};for(const[k,t]of Object.entries(b.at||{}))at[k]=Math.min(t,at[k]??t);
  const ph=new Map();for(const p of[...(a.ph||[]),...(b.ph||[])]){const o=ph.get(p.en);if(!o||(p.step||0)>=(o.step||0))ph.set(p.en,p)}
  if(a.done||b.done)r.done={...a.done,...full(b.done)};if(Object.keys(at).length)r.at=at;if(ph.size)r.ph=[...ph.values()];
- if(a.les&&b.les)r.les=(a.les.fin||0)*1e3+(a.les.max||0)>(b.les.fin||0)*1e3+(b.les.max||0)?a.les:b.les;if(a.err?.length&&!b.err?.length)r.err=a.err;
+ if(a.les&&b.les)r.les=(a.les.fin||0)*1e3+(a.les.max||0)>(b.les.fin||0)*1e3+(b.les.max||0)?a.les:b.les;{const w=x=>(x?.fin||0)*1e3+(x?.max||0),u={...a.lesx,...b.lesx};for(const i in u)if(w(a.lesx?.[i])>w(b.lesx?.[i]))u[i]=a.lesx[i];if(Object.keys(u).length)r.lesx=u}if(a.err?.length&&!b.err?.length)r.err=a.err;
  return r}
 const merge=(a,b)=>{const r={...a};for(const k in b)r[k]=!a[k]?b[k]:k=='vsluh-v1'?mergeV1(a[k],b[k]):{...a[k],...full(b[k])};return r};
 const apply=d=>{for(const k of keys())if(!(k in d))rm.call(L,k);for(const k in d)write(k,d[k])};

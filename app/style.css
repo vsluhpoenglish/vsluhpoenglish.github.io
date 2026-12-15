@@ -70,3 +70,9 @@ summary{font-weight:600;font-size:18px;min-height:44px;display:flex;align-items:
 .qa{margin-top:24px}.opts .right{border-color:var(--ok);opacity:1}.opts .wrong{border-color:var(--red)}.lead{font-size:20px}
 @media(max-width:820px){.les .cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.les .chips{gap:6px 8px;font-size:15px}.les #al{width:100%}.les .chips button{font-size:15px;padding:10px 11px}}
+
+/* большой список внизу материала */
+.steps a{display:flex;align-items:center;min-height:44px;padding:9px 14px;border-radius:12px;text-decoration:none;font-weight:500;font-size:16px}.steps a:hover{background:var(--soft)}
+.sps{columns:2;column-gap:40px;margin-top:20px}.sps>div{break-inside:avoid;margin-bottom:26px}.sps ul{list-style:none;margin:8px 0 0;padding:0}.sps li{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.sps button{width:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%}.sps small{display:block;color:var(--dim);font-size:15px}
+@media(max-width:820px){.sps{columns:1}}
+.soft{background:var(--soft)}

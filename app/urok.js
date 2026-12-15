@@ -1,21 +1,24 @@
-// Материал «Поздороваться и представиться»: видео в четырёх частях, повторение, слух, быстрые ответы, разговоры, итог.
-// Порядок шагов и тексты приходят из LESSON_A1 (собирает src/build.mjs), озвучка лежит в audio/a1-01.
+// Материал подборки «с нуля»: видео по частям, повторение, слух, быстрые ответы, разговоры, итог.
+// Порядок шагов и тексты приходят из LESSON (собирает src/build.mjs из src/lessons), озвучка лежит в audio/<id>.
 const UROK=(()=>{
-const L=LESSON_A1,DIR='audio/'+L.id+'/',MARKS={};
+const ALL=Object.values(LESSON).sort((a,b)=>a.n-b.n),MARKS={};let L=ALL[0],DIR='';const pick=n=>{L=ALL.find(x=>x.n==n)||ALL[0];DIR='audio/'+L.id+'/'};pick(1);
+// Где остановились: у первого материала запись S.les, у остальных S.lesx[id]
+const place=(S,l,make)=>l.n==1?(make?S.les??={i:0,sec:0,bad:[],max:0}:S.les):(make?(S.lesx??={})[l.id]??={i:0,sec:0,bad:[],max:0}:S.lesx?.[l.id]);
 const NAMES={film:'Видео',drill:'Повторение',talk:'Разговор',listen:'Понимание на слух',quick:'Быстрые ответы',recall:'Второй круг',review:'Итог'};
 const title=([k,a])=>k=='film'?L.parts[a].replace(/^Часть (\d)\. /,'Видео $1. '):k=='talk'?`Разговор ${a+1}. ${L.talks[a].who}`:k=='drill'?`Повторение: ${L.phrases[a][0]}`:NAMES[k];
-const marks=async acc=>MARKS[acc]??=await fetch(DIR+acc+'.json?v=28').then(r=>r.json());
+const marks=async acc=>MARKS[L.id+acc]??=await fetch(DIR+acc+'.json?v=29').then(r=>r.json());
 let stop=[],tick=0;
 const end=()=>{stop.forEach(f=>f());stop=[]};
 
 // Сравнение сказанного с образцом: сокращения раскрываем, имя не проверяем, похожие на слух слова считаем одинаковыми
-const words=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/\b(i)'m\b/g,'$1 am').replace(/\b(what|name)'s\b/g,'$1 is').replace(/\bwhats\b/g,'what is').replace(/\bgoodbye\b/g,'bye').replace(/\b(by|buy)\b/g,'bye').replace(/\b(two|to)\b(?=\W*$)/g,'too').replace(/\bmeat\b/g,'meet').replace(/\bhi\b|\bhey\b/g,'hello').replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
-const same=(en,said)=>{const w=words(en).filter(x=>x!='anna'),s=words(said);return w.every(x=>s.includes(x))};
-// Подсказываем am и is, только когда не хватает ровно этого слова
-const lost=(en,said)=>{const s=words(said),m=[...new Set(words(en).filter(x=>x!='anna'&&!s.includes(x)))];return m.length==1&&/^(am|is)$/.test(m[0])?`Потерялось маленькое слово ${m[0]}.`:''};
+const NUM=['zero','one','two','three','four','five','six','seven','eight','nine'];
+const words=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/\b(i)'m\b/g,'$1 am').replace(/\b(what|name|he|she|it|that|who|where|how)'s\b/g,'$1 is').replace(/\bwhats\b/g,'what is').replace(/\bdon't\b/g,'do not').replace(/\b\d\b/g,d=>NUM[d]).replace(/\bgoodbye\b/g,'bye').replace(/\b(by|buy)\b/g,'bye').replace(/\b(two|to)\b(?=\W*$)/g,'too').replace(/\bmeat\b/g,'meet').replace(/\bhi\b|\bhey\b/g,'hello').replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
+const same=(en,said)=>{if(L.accept?.[en]?.test(said.toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim()))return true;const w=words(en).filter(x=>x!='anna'),s=words(said);return w.every(x=>s.includes(x))};
+// Подсказываем am, is, a и другие короткие слова, только когда не хватает ровно этого слова
+const lost=(en,said)=>{const s=words(said),m=[...new Set(words(en).filter(x=>x!='anna'&&!s.includes(x)))];return m.length==1&&/^(am|is|are|an?|do|does)$/.test(m[0])?`Потерялось маленькое слово ${m[0]}.`:''};
 
-function run(X){
- const{S,app,$,esc,icon}=X,acc=()=>X.S.accent,st=X.S.les??={i:0,sec:0,bad:[],max:0};let hands=false,snd=null,video=null;
+function run(X,n=1){
+ pick(n);const{S,app,$,esc,icon}=X,acc=()=>X.S.accent,st=place(X.S,L,1);let hands=false,snd=null,video=null;
  st.i=Math.min(st.i,L.flow.length-1);
  // Время считаем, пока материал открыт на экране или звучит
  clearInterval(tick);tick=setInterval(()=>{if((!document.hidden||snd||video&&!video.paused)&&L.flow[st.i][0]!='review'){st.sec++;if(st.sec%5==0)X.save()}},1000);
@@ -29,10 +32,13 @@ function run(X){
 
  function draw(){
   stop.push(mute);const[k,...a]=L.flow[st.i],n=L.flow.length;
-  app.innerHTML=`<section class="band les"><div class="in cols"><div><div class="prog" role="progressbar" aria-label="Ход материала" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${st.i+1}">${L.flow.map((_,i)=>`<i class="${i<st.i?'past':i==st.i?'on':''}"></i>`).join('')}</div><p class="dim small">Материал 1. Шаг ${st.i+1} из ${n}</p><h1 class="h">${title(L.flow[st.i])}</h1>${k=='review'?'':X.accChips()}<div id="step"></div></div><aside><details ${innerWidth>820?'open':''}><summary>Весь материал</summary><ol class="steps">${L.flow.map((f,i)=>`<li><button data-go="${i}" ${i==st.i?'aria-current="step"':''} class="${i<st.max?'past':''}">${title(f)}</button></li>`).join('')}</ol></details></aside></div></section>`;
+  app.innerHTML=`<section class="band les"><div class="in cols"><div><div class="prog" role="progressbar" aria-label="Ход материала" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${st.i+1}">${L.flow.map((_,i)=>`<i class="${i<st.i?'past':i==st.i?'on':''}"></i>`).join('')}</div><p class="dim small">Материал ${L.n}. ${L.t}. Шаг ${st.i+1} из ${n}</p><h1 class="h">${title(L.flow[st.i])}</h1>${k=='review'?'':X.accChips()}<div id="step"></div></div><aside><details ${innerWidth>820?'open':''}><summary>Весь материал</summary><ol class="steps">${L.flow.map((f,i)=>`<li><button data-go="${i}" ${i==st.i?'aria-current="step"':''} class="${i<st.max?'past':''}">${title(f)}</button></li>`).join('')}</ol></details><details><summary>Другие материалы</summary><ul class="steps">${ALL.map(l=>`<li><a href="#urok-${l.n}" ${l.n==L.n?'aria-current="page"':''}>${l.n}. ${l.t}</a></li>`).join('')}</ul></details></aside></div></section>${L.list?spisok():''}`;bindList();
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
   let change=V[k]($('#step'),...a);X.bindChips(()=>change?.());
  }
+ // Большой список внизу материала: слово, как звучит, перевод и кнопка с голосом
+ const spisok=()=>`<section class="band soft" id="list"><div class="in"><h2>${L.list.t}: большой список</h2><p>${L.list.d}</p><p class="dim small">Заглавными буквами отмечено ударение. Русские буквы передают звук приблизительно, точнее слушайте диктора.${L.list.g.some(g=>g[1].some(w=>/th/.test(w[1])))?' Пометка (th): язык между зубами.':''}</p><p><a class="btn" href="/spisok/${L.list.slug}/">Открыть список для печати</a></p><div class="sps">${L.list.g.map(([h,w])=>`<div><h3>${h}</h3><ul>${w.map(x=>`<li><button data-w="${x[0]}" aria-label="Послушать: ${x[0]}">${icon.play}</button><span><b lang="en">${x[0]}</b><small>${x[1]}</small></span><span>${x[2]}</span></li>`).join('')}</ul></div>`).join('')}</div></div></section>`;
+ const bindList=()=>app.querySelectorAll('[data-w]').forEach(b=>{if(b.tagName=='BUTTON')b.onclick=()=>{if(video&&!video.paused)video.pause();play('',1,DIR+acc()+'/list/'+X.slug(b.dataset.w).replace(/^-|-$/g,'')+'.mp3')}});
  const foot=(el,label='Дальше')=>{const b=document.createElement('button');b.className='main';b.textContent=label;b.style.marginTop='18px';b.onclick=next;el.append(b);return b};
 
  const V={
@@ -40,14 +46,14 @@ function run(X){
   el.innerHTML=`<div class="stage" id="st" style="margin-top:16px"></div><div class="ctl"><button class="main" id="pp" aria-label="Играть">${icon.play}</button><input type="range" id="sk" min="0" max="50" step="0.1" value="0" aria-label="Перемотка"><span id="tm" class="small">0:00</span><button id="sp" aria-label="Скорость">1×</button></div><div id="tu" aria-live="polite"></div>`;
   const a=new Audio();a.preload='auto';X.hold(a);video=a;let M=null,film=null,raf=0,live=0,was=0,wait=-1,passed=new Set(),my=0,off=false;
   stop.push(()=>{off=true;video=null;a.pause();cancelAnimationFrame(raf)});
-  const show=()=>{const t=wait>=0?Math.min(a.currentTime,M.scenes[wait].end-.1):a.currentTime;film?.(a.paused&&!t&&!a.ended?M.scenes[0].t+2.4:t,live);$('#sk').value=t;$('#tm').textContent='0:'+String(Math.floor(t)).padStart(2,'0')};
-  const load=async(at,go)=>{const me=++my,ac=acc(),m=(await marks(ac)).film[p];let u=DIR+`film-${p+1}-${ac}.mp3?v=28`;try{const r=await fetch(u);if(r.ok)u=URL.createObjectURL(await r.blob())}catch{}
-   if(off||me!=my)return;const rate=a.playbackRate;M=m;$('#sk').max=m.len;film=FILM_A1.mount($('#st'),p,m);a.src=u;a.defaultPlaybackRate=a.playbackRate=rate;
+  const show=()=>{const t=wait>=0?Math.min(a.currentTime,M.scenes[wait].end-.1):a.currentTime;film?.(a.paused&&!t&&!a.ended?M.scenes[0].t+2.4:t,live);$('#sk').value=t;$('#tm').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
+  const load=async(at,go)=>{const me=++my,ac=acc(),m=(await marks(ac)).film[p];let u=DIR+`film-${p+1}-${ac}.mp3?v=29`;try{const r=await fetch(u);if(r.ok)u=URL.createObjectURL(await r.blob())}catch{}
+   if(off||me!=my)return;const rate=a.playbackRate;M=m;$('#sk').max=m.len;film=KINO.mount($('#st'),L.id,p,m);a.src=u;a.defaultPlaybackRate=a.playbackRate=rate;
    if(at){const s=m.scenes[at.n];a.currentTime=Math.min(m.len-.1,s.t+Math.min(at.u,s.end-s.t))}show();if(go)a.play().catch(()=>{})};
-  const turn=i=>{const s=M.scenes[i];wait=i;a.pause();const own=s.say.includes('…');
-   $('#tu').innerHTML=`<div class="turn"><h2>${own?'Скажите I’m и своё имя':`Скажите: <span lang="en">${s.say}</span>`}</h2><p class="small">${L.says[s.say]}</p><p id="fb" style="margin:8px 0 12px"></p><div id="an"></div><button class="link" id="ct">Дальше без проверки</button></div>`;
+  const turn=i=>{const s=M.scenes[i];wait=i;a.pause();const own=L.own?.[s.say];
+   $('#tu').innerHTML=`<div class="turn"><h2>${own?own[0]:`Скажите: <span lang="en">${s.say}</span>`}</h2><p class="small">${L.says[s.say]}</p><p id="fb" style="margin:8px 0 12px"></p><div id="an"></div><button class="link" id="ct">Дальше без проверки</button></div>`;
    const on=()=>{if(wait!=i)return;wait=-1;passed.add(i);X.hush();$('#tu').innerHTML='';a.play().catch(()=>{})};
-   $('#ct').onclick=on;X.answer($('#an'),t=>{const ok=own?/\b(i'm|i am|my name is)\s+\w+/.test(X.norm(t)):same(s.say,t);
+   $('#ct').onclick=on;X.answer($('#an'),t=>{const ok=own?own[1].test(X.norm(t)):same(s.say,t);
     $('#fb').innerHTML=`Вы сказали: <b>${esc(t)}</b>. ${ok?'Отлично!':(lost(s.say,t)||'Почти. Попробуйте ещё раз.')}`;$('#ct').textContent='Дальше';if(ok)later(on,1400)},'Говорить',{short:1})};
   const loop=w=>{if(off)return;if(!a.paused||wait>=0){live+=Math.min(.1,(w-was)/1000||0);if(M){if(wait<0){const t=a.currentTime,i=M.scenes.findIndex((s,n)=>s.say&&!passed.has(n)&&t>=s.end&&t<s.end+.5);if(i>=0)turn(i)}show()}}was=w;raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);
@@ -59,7 +65,7 @@ function run(X){
   $('#sk').oninput=e=>{const t=+e.target.value;wait=-1;X.hush();$('#tu').innerHTML='';a.currentTime=t;M.scenes.forEach((s,i)=>{if(s.end>t)passed.delete(i)});show()};
   $('#sp').onclick=e=>{a.playbackRate=a.playbackRate==1?.75:a.playbackRate==.75?1.25:1;e.target.textContent=String(a.playbackRate).replace('.',',')+'×'};
   load();
-  return()=>{const t=a.currentTime,n=M?Math.max(0,M.scenes.findLastIndex(s=>s.t<=t)):0,w=wait,go=!a.paused;load(t?{n,u:t-M.scenes[n].t}:null,go);if(w<0&&!go)play('Hello!')};
+  return()=>{const t=a.currentTime,n=M?Math.max(0,M.scenes.findLastIndex(s=>s.t<=t)):0,w=wait,go=!a.paused;load(t?{n,u:t-M.scenes[n].t}:null,go);if(w<0&&!go)play(L.phrases[0][0])};
  },
 
  drill(el,from,to){
@@ -126,12 +132,13 @@ function run(X){
   el.innerHTML=`<p class="lead" style="margin-top:12px">Теперь у вас есть фразы, чтобы ${L.goal}.</p><p class="dim">Это заняло ${m} ${X.plural(m,'минуту','минуты','минут')}. ${L.phrases.length} ${X.plural(L.phrases.length,'фраза добавлена','фразы добавлены','фраз добавлено')} в повторение.</p>
   ${er.length?`<h2 style="margin-top:28px">Ошибки в разговорах</h2>${er.map(e=>`<div class="tip"><p><b lang="en">${esc(e.said)}</b></p><p>${e.why}</p><p class="dim">Можно сказать: <span lang="en">${e.right}</span></p></div>`).join('')}`:''}
   ${st.bad.length?`<h2 style="margin-top:28px">Эти фразы стоит повторить</h2><ul class="list">${st.bad.map((b,i)=>`<li class="plain"><div><h3 lang="en">${b.en}</h3><p class="dim small">${b.ru}</p></div><button data-p="${i}">${icon.play}Слушать</button></li>`).join('')}</ul>`:''}
-  <h2 style="margin-top:28px">Идея на неделю</h2><p>${L.task}</p><div class="row" style="margin-top:22px">${localStorage.getItem('vsluh-cab')?'<a class="btn main" href="/konspekt/1/">Открыть конспект</a>':'<a class="btn main" href="/vhod/">Войти и открыть конспект</a>'}<a class="btn" href="#today">К рекомендациям</a><button class="link" id="ag">Начать заново</button></div>`;
+  <h2 style="margin-top:28px">Идея на неделю</h2><p>${L.task}</p><div class="row" style="margin-top:22px">${localStorage.getItem('vsluh-cab')?'<a class="btn main" href="/konspekt/${L.kon}/">Открыть конспект</a>':'<a class="btn main" href="/vhod/">Войти и открыть конспект</a>'}${ALL.some(l=>l.n==L.n+1)?`<a class="btn" href="#urok-${L.n+1}">Следующий материал</a>`:'<a class="btn" href="#today">К рекомендациям</a>'}<button class="link" id="ag">Начать заново</button></div>`;
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>play(st.bad[b.dataset.p].en));
   $('#ag').onclick=()=>{Object.assign(st,{i:0,sec:0,bad:[],errs:[],max:0,fin:0});go(0)};
  }};
  draw();
 }
 run.stop=()=>{end();run.mute=null;clearInterval(tick)};
-run.poster=async el=>{const m=(await marks('gb')).film[0];if(el.isConnected)FILM_A1.mount(el,0,m)(m.scenes[0].t+2.4,0)};
+run.all=ALL;run.place=place;
+run.poster=async(el,n=1)=>{pick(n);const id=L.id,m=(await marks('gb')).film[0];if(el.isConnected)KINO.mount(el,id,0,m)(m.scenes[0].t+2.4,0)};
 return run})();

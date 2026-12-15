@@ -9,7 +9,7 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.className='on';clearTimeou
 const LV=['с нуля','A1','A2','B1','B2'],ST={open:'Доступ открыт',closed:'Доступ закрыт',wait:'Ждёт одобрения'},obj=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{};
 // Ключ просмотренного материала → материал. Одинаковые материалы разных подборок считаем один раз
 const LES={};for(const c of Object.values(KURSY))c.ls.forEach((l,i)=>{if(l.r)LES[l.r.done]??={t:l.t,k:l.r.k,task:l.r.task,n:i+1,c:c.t}});
-let D=null,at=0,q='',flt='all';
+let D=null,R=null,at=0,q='',flt='all',rf='new';
 function calc(s){
  const done=obj(s.done),when=obj(s.at),S={level:Number.isInteger(s.level)?s.level:null,demo:s.demo,goals:Array.isArray(s.goals)?s.goals:[]},p=coursePath(S),C=KURSY[p?p.steps[p.i].href:'/podborki/s-nulya/#a1'];
  const les=Object.keys(done).filter(k=>done[k]&&LES[k]).map(k=>({...LES[k],at:+when[k]||0,ok:!!obj(s.tasks)[LES[k].k]})).sort((a,b)=>a.at-b.at);
@@ -37,10 +37,26 @@ function card(id){
  <section class="card"><h2>Идея на неделю</h2>${last?`<p>${last.task}</p><p><b>${last.ok?'Отмечено: сделано':'Пока не отмечено'}</b></p>`:'<p>Появится после первого материала.</p>'}</section>
  <section class="card wide"><h2>История</h2>${c.les.length?`<ul class="done-l">${[...c.les].reverse().map(l=>`<li><span>${l.t}<small>${l.c}, материал ${l.n}</small></span><span>${l.at?date(l.at):''}<small>${l.ok?'Идея отмечена':'Идея не отмечена'}</small></span></li>`).join('')}</ul>`:'<p>Пока нет.</p>'}</section></div><p class="mut">Личные записи из конспектов здесь не показываются.</p>`;
 }
-const draw=()=>{const m=location.hash.match(/^#u-([\w-]+)$/);m?card(m[1]):list()};
+/* ---- заявки с сайта и обращения из кабинета ---- */
+const KIND={demo:'Заявка на демо-доступ',support:'Вопрос с сайта',kabinet:'Обращение из кабинета'};
+const when=t=>new Date(t).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+// Контакт пишет человек: ссылку делаем, только если это точно почта, телефон или ник в Telegram
+const reach=c=>{const t=c.trim(),d=t.replace(/[\s()-]/g,'');return/^[^\s@<>"'?&]+@[^\s@<>"'?&]+\.[^\s@<>"'?&]+$/.test(t)?['mailto:'+t,'Ответить письмом']:/^\+?\d{10,15}$/.test(d)?['tel:'+d,'Позвонить']:/^@\w{4,32}$/.test(t)?['https://t.me/'+t.slice(1),'Открыть Telegram']:null};
+const fresh=()=>(R||[]).filter(r=>!r.done).length;
+function asks(){
+ if(!R)return bad('Заявки','Не удалось загрузить заявки. Обновите страницу или попробуйте позже.');
+ const A=R.filter(r=>rf=='all'||r.done==(rf=='done'));
+ view.innerHTML=`<h1>Заявки и обращения</h1><div class="find two"><div><label for="rf">Показать</label><select id="rf">${[['new','Без ответа'],['done','С ответом'],['all','Все']].map(([k,t])=>`<option value="${k}"${k==rf?' selected':''}>${t}</option>`).join('')}</select></div><button id="re">Обновить</button></div>
+ ${A.length?A.map(r=>{const l=reach(r.contact);return`<section class="card ask"><div class="split"><p class="cap">${KIND[r.kind]}${r.topic?': '+esc(r.topic.toLowerCase()):''}</p><span class="tag ${r.done?'open':'wait'}">${r.done?'Есть ответ':'Без ответа'}</span></div><h2>${esc(r.name)||'Без имени'}</h2><p>${esc(r.contact)}</p>${r.level?`<p>Уровень: ${r.level=='0'?'с нуля':esc(r.level)}</p>`:''}${r.msg?`<p class="msg">${esc(r.msg)}</p>`:''}<p class="mut">${when(r.created)}</p><div class="row">${l?`<a class="btn main" href="${esc(l[0])}"${/^https/.test(l[0])?' target="_blank" rel="noopener"':''}>${l[1]}</a>`:''}<button data-r="${r.id}" data-do="${r.done?'new':'done'}">${r.done?'Вернуть в новые':'Ответ дан'}</button><button data-r="${r.id}" data-do="delete">Удалить</button></div></section>`}).join(''):`<div class="card"><p>${rf=='new'?'Все заявки с ответом. Новые появятся здесь.':'Пока пусто.'}</p></div>`}`;
+ $('#rf').onchange=e=>{rf=e.target.value;asks()};$('#re').onclick=e=>{e.target.disabled=true;load(true)};
+}
+view.addEventListener('click',async e=>{const b=e.target.closest('[data-r]');if(!b)return;const id=+b.dataset.r,d=b.dataset.do;
+ if(d=='delete'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно удалить?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Удалить'}},4000);return}
+ b.disabled=true;try{await SYNC.rpc('owner_request',{p_id:id,p_do:d});if(d=='delete')R=R.filter(r=>r.id!=id);else R.find(r=>r.id==id).done=d=='done';const y=scrollY;draw();scrollTo(0,y);toast(d=='delete'?'Заявка удалена':d=='done'?'Отмечено: ответ дан':'Заявка снова в новых')}catch(x){b.disabled=false;toast(x.error||'Не получилось. Попробуйте ещё раз.')}});
+const draw=()=>{const m=location.hash.match(/^#u-([\w-]+)$/),z=location.hash=='#zayavki',n=fresh();$('#own').innerHTML=`<a href="#"${z?'':' aria-current="page"'}>Пользователи</a><a href="#zayavki"${z?' aria-current="page"':''}>Заявки${n?` <b>${n}</b>`:''}</a>`;document.title=(z?'Заявки':'Пользователи')+' | Вслух';m?card(m[1]):z?asks():list()};
 const bad=(h,p,b='')=>view.innerHTML=`<h1>${h}</h1><div class="card"><p>${p}</p>${b?`<div class="row">${b}</div>`:''}</div>`;
 async function load(note){
- try{D=await SYNC.rpc('owner_list',{});at=Date.now();draw();if(note)toast('Обновлено')}
+ try{const[a,b]=await Promise.all([SYNC.rpc('owner_list',{}),SYNC.rpc('owner_requests',{}).catch(()=>null)]);D=a;R=b||R;at=Date.now();draw();if(note)toast('Обновлено')}
  catch(e){if(e.error&&/владельца/.test(e.error))return bad('Страница владельца','Она открывается только под аккаунтом владельца сервиса.','<a class="btn" href="/kabinet/">Мой кабинет</a>');if(D)return toast(e.error||'Не получилось обновить');bad('Не удалось загрузить',e.error||'Попробуйте позже.','<button class="main" onclick="location.reload()">Обновить</button>')}}
 view.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const s=D.list.find(s=>s.id==b.dataset.id),a=b.dataset.a;b.disabled=true;
  try{await SYNC.rpc('owner_access',{p_id:s.id,p_access:a});s.access=a;const y=scrollY;draw();scrollTo(0,y);toast(`${s.name||s.email}: ${ST[a].toLowerCase()}`)}catch(x){b.disabled=false;toast(x.error||'Не получилось. Попробуйте ещё раз.')}});

@@ -23,11 +23,17 @@ if($('#film')&&typeof FILM!=='undefined'){
 /* фильтры */
 if($('#filt')){const f=()=>{const l=$('#f-lv').value,g=$('#f-g').value;let n=0;$$('#cards .crs').forEach(c=>{const base=c.dataset.g=='osnova',ok=(!l||c.dataset.lv==l)&&(!g||c.dataset.g==g||(base&&(l=='0'||l=='A1')));c.hidden=!ok;n+=ok});$$('#cards .route').forEach(r=>r.hidden=!r.querySelector('.crs:not([hidden])'));$('#celi').hidden=!$$('#cards .crs').some(c=>!c.hidden&&c.dataset.g!='osnova');$('#cards').classList.toggle('flt',!!l);$('#cnt').textContent=n?`Подборок: ${n}`:g=='osnova'?'Основа у вас уже есть. Выберите подборку под цель.':g=='ekzameny'?'Экзамены начинаются с B1. Сначала откройте подборку для уровня A2 под другую цель.':'Для вашего уровня под эту цель подборки нет. Выберите другую.'};$('#filt').onchange=f;f()}
 
-/* формы: пока нет сервера, данные никуда не уходят и не сохраняются */
-$$('form[data-next]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const bad=[...f.elements].filter(x=>x.willValidate&&(!x.checkValidity()||(x.type!='checkbox'&&x.required&&!x.value.trim())));[...f.elements].forEach(x=>x.removeAttribute('aria-invalid'));bad.forEach(x=>x.setAttribute('aria-invalid','true'));
+/* формы: заявка уходит в базу (функция request_send), владелец видит её в своём кабинете. Нет базы — честно говорим, что не отправлено */
+const FIELD={n:'p_name',c:'p_contact',t:'p_topic',lv:'p_level',m:'p_msg'},CONTACTS='Напишите нам в Telegram или на почту, контакты внизу страницы.';
+const post=async f=>{const b={p_kind:f.dataset.kind,p_agree:'2026-12-15.3'};for(const x of f.elements){const k=FIELD[x.id.split('-')[1]];if(k)b[k]=x.value.trim()}
+ let r;try{r=await fetch(SRV.url+'/rest/v1/rpc/request_send',{method:'POST',headers:{'Content-Type':'application/json',apikey:SRV.key},body:JSON.stringify(b),signal:AbortSignal.timeout(12000)})}catch{throw'Не отправлено: нет связи. Проверьте интернет и попробуйте ещё раз. Текст остался в форме.'}
+ if(r.ok)return;const m=(await r.json().catch(()=>({}))).message;throw m=='too_many'?'Слишком много обращений подряд. Попробуйте через час. '+CONTACTS:m=='bad_data'?'Проверьте, что имя и контакт указаны верно.':'Не отправлено: сервис сейчас не справился. '+CONTACTS};
+$$('form[data-next]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const bad=[...f.elements].filter(x=>x.willValidate&&(!x.checkValidity()||(x.type!='checkbox'&&x.required&&!x.value.trim())));[...f.elements].forEach(x=>x.removeAttribute('aria-invalid'));bad.forEach(x=>x.setAttribute('aria-invalid','true'));
  const er=f.querySelector('.err');if(bad.length){er.textContent=bad[0].type=='checkbox'?'Отметьте согласие, без него мы не сможем принять заявку.':'Заполните поле «'+f.querySelector(`label[for="${bad[0].id}"]`).textContent+'».';bad[0].focus();return}
- if(window.DRAFT){er.textContent='Не отправлено: форма пока не работает. Напишите нам в Telegram или на почту, контакты внизу страницы.';return}
- goal(f.dataset.goal||'support');location.href=f.dataset.next});
+ if(!window.SRV?.url){er.textContent='Не отправлено: форма пока не работает. '+CONTACTS;return}
+ const b=f.querySelector('button.main'),t=b.textContent;er.textContent='';b.disabled=true;b.textContent='Отправляем';
+ try{await post(f)}catch(x){er.textContent=typeof x=='string'?x:'Не отправлено. '+CONTACTS;b.disabled=false;b.textContent=t;return}
+ f.reset();b.disabled=false;b.textContent=t;goal(f.dataset.goal||'support');location.href=f.dataset.next});
 
 /* cookies */
 const ck=()=>{$('#ck')?.remove();const c=get('vsluh-cookies')||{},d=document.createElement('section');d.id='ck';d.setAttribute('aria-label','Настройка cookies');

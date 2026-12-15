@@ -43,3 +43,5 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 .done-l{list-style:none;padding:0}.done-l li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:.5px solid var(--line)}.done-l li:first-child{border:0}.done-l li span+span{text-align:right}
 @media(max-width:900px){.studs a{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}.studs a>.tag{grid-column:2;grid-row:1}.studs li{grid-template-columns:minmax(0,1fr)}.studs li .row{width:auto;padding:0 16px 14px;justify-content:flex-start}}
 @media(max-width:680px){.shut main{padding-bottom:40px}.find{grid-template-columns:minmax(0,1fr)}.studs li .row button{width:auto}}
+/* владелец: разделы и заявки */
+#own:empty{display:none}#own{display:flex;gap:8px;margin-bottom:20px}#own a{padding:10px 14px;border-radius:10px;text-decoration:none;color:var(--dim)}#own a[aria-current]{background:var(--gray);color:var(--ink)}#own b{font-weight:500;margin-left:4px;color:var(--err)}.find.two{grid-template-columns:minmax(0,240px) auto;justify-content:start}.ask{margin-top:14px}.ask .msg{white-space:pre-wrap;overflow-wrap:anywhere}.ask h2,.ask p{overflow-wrap:anywhere}
